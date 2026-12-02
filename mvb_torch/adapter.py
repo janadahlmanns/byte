@@ -48,7 +48,7 @@ from . import h5_writer
 from . import philox
 from . import tracking as trk
 from .decision import build_output_spec
-from .generation import (BASE_BYTES, SeedSet, SimConfig, choose_width, configure_device,
+from .generation import (BASE_BYTES, COMPACT_BELOW, SeedSet, SimConfig, choose_width, configure_device,
                          draw_seeds,
                          estimate_slot_bytes, eval_generation_batch, genome_batch_bytes,
                          live_contraction)
@@ -65,7 +65,10 @@ _REQUIRED = ("backend", "device", "dtype")
 # (plan Step 32): where the tracking file is written before it is copied to its folder.
 # Absent or 'none': written in place. Not required, so the configs of earlier commits
 # (tests/version_runs.py) and the tests' evaluator dicts stay valid.
-_OPTIONAL = ("tracking_stage_dir",)
+# compact_below (plan Step 34): the slot-compaction threshold (R2), a fraction in [0, 1];
+# absent: COMPACT_BELOW (0.9), the production value. Speed only -- results are identical
+# for every value (tests/test_scheduling.py) -- so replay is unaffected. 0 never compacts.
+_OPTIONAL = ("tracking_stage_dir", "compact_below")
 # Keys that existed once and were removed: refused with an explanation, never ignored.
 _REMOVED = {
     "slots_per_genome": "slots_per_genome was removed (plan_evotorch.md Step 8, R3): the "
@@ -141,6 +144,19 @@ def validate_evaluator_cfg(evaluator_cfg: Dict[str, Any],
     return device, _DTYPES[dtype_name], rounds, compile_
 
 
+def compact_below_of(evaluator_cfg: Dict[str, Any]) -> float:
+    """`experiment.evaluator.compact_below` (plan Step 34): a number in [0, 1], else a
+    loud error; absent -> COMPACT_BELOW (0.9). Booleans and strings are refused."""
+    if "compact_below" not in evaluator_cfg:
+        return COMPACT_BELOW
+    v = evaluator_cfg["compact_below"]
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0.0 <= float(v) <= 1.0:
+        raise ValueError(f"[ERROR] evaluator.compact_below must be a number in [0, 1] "
+                         f"(0.9 = compact once at most 90% of the slots are running; "
+                         f"0 = never), got {v!r}")
+    return float(v)
+
+
 def make_tensor_evaluator(evaluator_cfg: Dict[str, Any], cfg: Dict[str, Any],
                           randomness_cfg: Optional[Dict[str, Any]]):
     """Return a function with `eval_generation`'s signature, backed by the tensor
@@ -158,6 +174,7 @@ def make_tensor_evaluator(evaluator_cfg: Dict[str, Any], cfg: Dict[str, Any],
     predrawn = _predrawn_enabled(randomness_cfg)
     spec = build_output_spec(cfg["brain"])
     stage_dir = h5_writer.check_stage_dir(evaluator_cfg.get("tracking_stage_dir"))
+    compact_below = compact_below_of(evaluator_cfg)
 
     mode = "predrawn" if predrawn else "live"
     contraction = "sequential" if predrawn else live_contraction(device)
@@ -168,7 +185,8 @@ def make_tensor_evaluator(evaluator_cfg: Dict[str, Any], cfg: Dict[str, Any],
           + (f" tf32=off gpu={torch.cuda.get_device_name(device)}" if device.type == "cuda" else "")
           + (f" threads={torch.get_num_threads()}" if device.type == "cpu" else "")
           + (f" compile_cache={cache_dir}" if cache_dir else "")
-          + f" tracking_stage={stage_dir if stage_dir else 'none'}")
+          + f" tracking_stage={stage_dir if stage_dir else 'none'}"
+          + f" compact_below={compact_below:g}")
 
     def evaluate(genomes, cfg_, EXPERIMENT_FOLDER, SIMULATION_NAME,
                  ENABLE_PER_RUN_TRACKING, ENABLE_PER_TICK_TRACKING,
@@ -279,7 +297,7 @@ def make_tensor_evaluator(evaluator_cfg: Dict[str, Any], cfg: Dict[str, Any],
             width=width, mode=mode,
             max_brain_ticks=int(randomness_cfg["max_brain_ticks"]) if predrawn else None,
             philox_rounds=rounds, contraction=contraction, compile=compile_,
-            tracker=tracker,
+            compact_below=compact_below, tracker=tracker,
         )
         lifespans = res.lifespans.cpu().numpy()
         wall = time.perf_counter() - t0

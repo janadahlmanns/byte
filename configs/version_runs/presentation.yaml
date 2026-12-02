@@ -1,0 +1,163 @@
+# Version runs for the presentation (plan_evotorch.md, Step 34): the ablations the
+# waterfall A lacks. Run on an idle GPU, after committing (the HEAD jobs run the
+# committed HEAD in the worktree):
+#   python -m tests.version_runs configs/version_runs/presentation.yaml --worktree ../byte_versions
+# Plot: python -m analysis.plot_presentation <report folder> --waterfall <waterfall A report> --out <new folder>
+#
+# Groups:
+#   anchor      today's code, lookup n = 11, = waterfall A's "today" (machine-state check)
+#   compaction  today's code, compact_below 0.9 (default) vs 0.0 (never), n = 11 and n = 50
+#   compile     today's code, compile true vs false, n = 11 and n = 50
+#   modulation  four consecutive commits, n = 50: dense, padded lists (Step 11),
+#               compact lists (Step 13), compact + stable shapes (Step 13b). Older than
+#               fast mutation, per_child and the compile warm-up: comparable with each
+#               other, not with today's numbers.
+# Job fields as in waterfall_a.yaml; `variant` names the bar within its group.
+# compact_below is under `add`: the templates do not have the key (it is optional,
+# absent = 0.9), and the commit's own adapter refuses it if it does not know it.
+
+description: 'Step 34: presentation ablations (compaction, compile, modulation) + anchor, RTX 3070'
+jobs:
+- name: anchor_n11
+  commit: HEAD
+  template: ea_from_lookup_tensor_cuda
+  canonical: ea_from_lookup_tensor_cuda
+  backend: cuda
+  group: anchor
+  label: today, n = 11 (= waterfall A today)
+  variant: default
+  P: 260
+  set:
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.mutation_rng: per_child
+- name: compact_off_n11
+  commit: HEAD
+  template: ea_from_lookup_tensor_cuda
+  canonical: ea_from_lookup_tensor_cuda
+  backend: cuda
+  group: compaction_n11
+  label: n = 11, compaction off
+  variant: 'off'
+  P: 260
+  set:
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.mutation_rng: per_child
+  add:
+    experiment.evaluator.compact_below: 0.0
+- name: compact_on_n50
+  commit: HEAD
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: compaction_n50
+  label: n = 50, compaction on (default)
+  variant: 'on'
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13
+    experiment.evolutionary_algorithm.mutation_rng: per_child
+- name: compact_off_n50
+  commit: HEAD
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: compaction_n50
+  label: n = 50, compaction off
+  variant: 'off'
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13
+    experiment.evolutionary_algorithm.mutation_rng: per_child
+  add:
+    experiment.evaluator.compact_below: 0.0
+- name: compile_off_n11
+  commit: HEAD
+  template: ea_from_lookup_tensor_cuda
+  canonical: ea_from_lookup_tensor_cuda
+  backend: cuda
+  group: compile_n11
+  label: n = 11, compile off
+  variant: 'off'
+  P: 260
+  set:
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.mutation_rng: per_child
+    experiment.evaluator.compile: false
+- name: compile_off_n50
+  commit: HEAD
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: compile_n50
+  label: n = 50, compile off
+  variant: 'off'
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13
+    experiment.evolutionary_algorithm.mutation_rng: per_child
+    experiment.evaluator.compile: false
+- name: mod_dense_n50
+  commit: 0fc6608785
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: modulation_n50
+  label: dense Mod tensor
+  variant: dense
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13
+- name: mod_padded_n50
+  commit: dd6d78343f
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: modulation_n50
+  label: padded lists (Step 11)
+  variant: padded
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13
+- name: mod_compact_n50
+  commit: 437b0ab241
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: modulation_n50
+  label: compact lists (Step 13)
+  variant: compact
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13
+- name: mod_compact_stable_n50
+  commit: e3e6392a21
+  template: ea_from_random_large_tensor_cuda
+  canonical: ea_from_random_large_tensor_cuda
+  backend: cuda
+  group: modulation_n50
+  label: compact + stable shapes (Step 13b)
+  variant: compact_stable
+  P: 260
+  set:
+    experiment.population_size: 260
+    experiment.n_runs: 100
+    experiment.evolutionary_algorithm.num_generations: 5
+    experiment.evolutionary_algorithm.elite_size: 13

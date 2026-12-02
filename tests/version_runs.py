@@ -44,6 +44,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 MARKER = re.compile(r"\[Gen (\d+)/(\d+)\] Saved\. Max: ([-\d.]+), Median: ([-\d.]+), Mean: ([-\d.]+)")
+# The tensor evaluator's own line, once per generation, unchanged since the port
+# (ef34271fcb): simulation time and the slot scheduling (plan Step 34).
+EVAL_LINE = re.compile(r"\[tensor-evaluator\] (\d+) genomes x (\d+) runs in ([\d.]+)s \((\d+) "
+                       r"iterations, .*?slot utilisation (\d+)%, .*?(\d+) compactions, "
+                       r"width (\d+) -> (\d+);")
+WARMUP_LINE = re.compile(r"\[tensor-evaluator\] compile: warm-up ([\d.]+) s, (\d+) new graph")
 MODEL_SECTIONS = ("world", "food", "worm", "brain")
 # Keys of the experiment block taken from the canonical config (where the template has them).
 # May differ between the built config and canonical + set:
@@ -220,6 +226,35 @@ def parse_markers(timed_lines, n_generations):
     return {"gen": gens, "seconds": secs, "mean_lifespan": means, "final": final}
 
 
+def parse_evaluator(timed_lines, n_generations, timed_gens):
+    """The tensor evaluator's per-generation lines (plan Step 34) -> per timed
+    generation: simulation seconds, iterations, utilisation, compactions, widths, and
+    the compile warm-up where the commit prints it (Step 25 on; None before).
+
+    One line per generation, in order. Any other count raises, so a cuda job is never
+    reported from the whole-generation time alone."""
+    ev, warm = [], []
+    for _t, line in timed_lines:
+        m = EVAL_LINE.search(line)
+        if m:
+            ev.append(dict(sim_s=float(m.group(3)), iterations=int(m.group(4)),
+                           utilisation_pct=int(m.group(5)), compactions=int(m.group(6)),
+                           width_start=int(m.group(7)), width_end=int(m.group(8))))
+            warm.append(None)
+            continue
+        w = WARMUP_LINE.search(line)
+        if w:
+            if not ev or warm[-1] is not None:
+                raise VersionRunError("a compile warm-up line without its evaluator line")
+            warm[-1] = float(w.group(1))
+    if len(ev) != n_generations:
+        raise VersionRunError(f"{len(ev)} tensor-evaluator lines, expected one per generation "
+                              f"({n_generations})")
+    out = {k: [ev[g][k] for g in timed_gens] for k in ev[0]}
+    out["warmup_s"] = [warm[g] for g in timed_gens]
+    return out
+
+
 # ---------------------------------------------------------------------------
 # running
 # ---------------------------------------------------------------------------
@@ -269,7 +304,10 @@ def run_job(job, wt, rdir, echo=True):
             raise VersionRunError(f"run_ea exited with {rc}")
         if len(list(jdir.glob("*.h5"))) != 1:
             raise VersionRunError("run_ea wrote no HDF5 (or more than one)")
-        res.update(parse_markers(lines, cfg["experiment"]["evolutionary_algorithm"]["num_generations"]))
+        n_gen = cfg["experiment"]["evolutionary_algorithm"]["num_generations"]
+        res.update(parse_markers(lines, n_gen))
+        if job["backend"] == "cuda":
+            res["evaluator"] = parse_evaluator(lines, n_gen, res["gen"])
         res["status"] = "ok"
     except VersionRunError as e:
         res["status"] = f"failed: {e}"
@@ -319,14 +357,27 @@ def write_tables(rdir):
         r = json.loads(f.read_text())
         secs = r.get("seconds") or []
         med = sorted(secs)[len(secs) // 2] if secs else ""
+        ev = r.get("evaluator") or {}
+        sims = ev.get("sim_s") or []
+        mid = len(sims) // 2
+        order = sorted(range(len(sims)), key=lambda i: sims[i])
         rows.append(dict(name=r["name"], group=r["group"], label=r["label"], P=r["P"],
                          commit=r["commit"][:10], backend=r["backend"], status=r["status"],
                          wall_s=f"{r['wall_s']:.2f}", gens_timed=len(secs),
                          median_s_per_gen=(f"{med:.3f}" if secs else ""),
+                         median_sim_s_per_gen=(f"{sims[order[mid]]:.3f}" if sims else ""),
+                         utilisation_pct=(ev["utilisation_pct"][order[mid]] if sims else ""),
+                         compactions=(ev["compactions"][order[mid]] if sims else ""),
+                         width_start=(ev["width_start"][order[mid]] if sims else ""),
                          final_mean_lifespan=(r.get("final") or {}).get("mean", ""),
                          idle_check=r["idle_check"], disturbance=r["disturbance"]))
-        for g, s, m in zip(r.get("gen", []), secs, r.get("mean_lifespan", [])):
-            gens.append(dict(name=r["name"], generation=g, seconds=f"{s:.4f}", mean_lifespan=m))
+        for i, (g, s, m) in enumerate(zip(r.get("gen", []), secs, r.get("mean_lifespan", []))):
+            row = dict(name=r["name"], generation=g, seconds=f"{s:.4f}", mean_lifespan=m)
+            for k in ("sim_s", "iterations", "utilisation_pct", "compactions", "width_start",
+                      "width_end", "warmup_s"):
+                v = ev[k][i] if ev else None
+                row[k] = "" if v is None else v
+            gens.append(row)
     for fname, data in (("summary.csv", rows), ("generations.csv", gens)):
         if data:
             with open(rdir / fname, "w", newline="") as f:
