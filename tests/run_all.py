@@ -34,6 +34,7 @@ SUITES = [
     ("tests.test_h5_writer", False),
     ("tests.test_hdf5_layout", False),
     ("tests.test_presentation_runs", False),
+    ("tests.test_refill_probe", False),
     ("tests.test_ea_tensor", True),
     ("tests.test_predrawn", False),
     ("tests.test_run_selected", False),

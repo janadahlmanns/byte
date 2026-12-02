@@ -12,7 +12,8 @@
       their own templates); compact_below under `set` instead of `add` is refused
   [5] analysis/plot_presentation on synthetic reports: the numbers in the CSV, the
       pair speed-ups, the compaction identity check, the anchor warning, the refusal of
-      a non-empty output folder
+      a non-empty output folder; disturbed jobs left out by default, kept (and marked)
+      with --include-disturbed
 
 Usage
 -----
@@ -287,6 +288,41 @@ def test_plot(tmp):
     machine, jobs = PP.load(ps, w)
     ratio, _txt = PP.anchor_check(jobs)
     check("anchor 20% slower than the waterfall -> warning", abs(ratio - 1.2) < 1e-9 and ratio - 1 > PP.ANCHOR_TOLERANCE)
+    dist = copy.deepcopy(pres)
+    dist["mod_dense_n50"]["disturbance"] = "during: other processes used 4.69 cores on average"
+    pd = fake_report(f"{tmp}/pres_dist", dist, system)
+    PP.main([str(pd), "--waterfall", str(w), "--out", f"{tmp}/out_dist0"])
+    r0 = {r["job"]: r for r in csv.DictReader(open(f"{tmp}/out_dist0/presentation.csv"))}
+    check("a disturbed job is left out by default", r0["mod_dense_n50"]["sim_median_s"] == "")
+    PP.main([str(pd), "--waterfall", str(w), "--out", f"{tmp}/out_dist1", "--include-disturbed"])
+    r1 = {r["job"]: r for r in csv.DictReader(open(f"{tmp}/out_dist1/presentation.csv"))}
+    check("--include-disturbed keeps it, with its disturbance in the CSV",
+          float(r1["mod_dense_n50"]["sim_median_s"]) == 100.0
+          and "4.69 cores" in r1["mod_dense_n50"]["disturbance"]
+          and r1["mod_padded_n50"]["disturbance"] == "")
+    check("without --refill: no panel (e)", not (out / "e_refill.png").exists()
+          and not any(r["panel"] == "e_refill" for r in rows))
+    rf = Path(tmp) / "refill"
+    rf.mkdir()
+    (rf / "probe.json").write_text(json.dumps(dict(n=50, P=260, R=100, width=8949, device="cuda", code="abc")))
+    with open(rf / "refill.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["variant", "schedule", "compact_below", "repeat", "seconds", "utilisation_pct",
+                    "compactions", "waves", "width", "disturbance"])
+        for v, sch, cb, secs, wv in (("A", "queue", 0.9, (30, 29, 31), 1), ("B", "queue", 0.0, (55, 54, 56), 1),
+                                     ("C", "waves", 0.9, (45, 44, 46), 3), ("D", "waves", 0.0, (70, 69, 71), 3)):
+            for k, t in enumerate(secs):
+                w.writerow([v, sch, cb, k + 1, t, 90, 5, wv, 8949 if sch == "queue" else 8900,
+                            "during: python 3 cores" if v == "D" else ""])
+    PP.main([str(p), "--waterfall", str(Path(tmp) / "wf"), "--refill", str(rf), "--out", f"{tmp}/out_refill"])
+    re_ = {r["job"]: r for r in csv.DictReader(open(f"{tmp}/out_refill/presentation.csv"))}
+    check("--refill: e_refill.png written, A-D medians in the CSV",
+          Path(f"{tmp}/out_refill/e_refill.png").exists()
+          and [float(re_[f"refill_{v}"]["sim_median_s"] or "nan") for v in "ABC"] == [30.0, 55.0, 45.0])
+    check("--refill: speed-up vs today (A): waves with compaction x1.5, 3 waves",
+          abs(float(re_["refill_C"]["speedup"]) - 1.5) < 1e-9 and re_["refill_C"]["waves"] == "3")
+    check("--refill: a disturbed variant (D) is left out by default", re_["refill_D"]["sim_median_s"] == "")
+
 
 
 def main():
