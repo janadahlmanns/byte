@@ -1,0 +1,27 @@
+# ============================================================
+# float32 vs float64 on the CPU, small lookup config (plan Step 36, CPU case, 2026-12-06)
+# ============================================================
+# The tensor code on the CPU (torch threads), lookup config n = 11, population 32,
+# 100 runs, 3 generations, per_child mutation; once in float32 and once in float64,
+# everything else identical, seeds included.
+# Both EAGER (compile: false): on the CPU, float64 computes tanh with math.tanh so that it
+# matches the scalar reference bit for bit (mvb_torch/brain.py, _tanh), and that path
+# cannot be compiled. So this compares the two types without compile; the production CPU
+# path (Step 30) is float32 compiled. float32 and float64 round differently, so the runs
+# may drift apart: compare time per worm-tick (generations.csv, us_per_run_tick).
+# Run: preset dtype_cpu, on the uni PC (idle machine):
+#   python -m simulate.run_selected --preset dtype_cpu
+# ============================================================
+base: ea_from_lookup_tensor_cuda
+set:
+  experiment.output_folder: "data/dtype_cpu/"
+  experiment.simulation_name: "dtype_cpu"
+  experiment.population_size: 32
+  experiment.n_runs: 100
+  experiment.evolutionary_algorithm.num_generations: 3
+  experiment.evolutionary_algorithm.elite_size: 2
+  experiment.evolutionary_algorithm.mutation_rng: per_child
+  experiment.evaluator.device: cpu
+  experiment.evaluator.compile: false
+vary:
+  experiment.evaluator.dtype: [float32, float64]

@@ -1,0 +1,7 @@
+# float32 vs float64 on the CPU (plan Step 36): the tensor code, small lookup config
+# (n = 11, 32 genomes x 100 runs, 3 generations), both eager (configs/sweeps/dtype_cpu.yaml).
+#   python -m simulate.run_selected --preset dtype_cpu
+description: "float32 vs float64 on the CPU: tensor code, n = 11, 32 x 100, 3 generations, eager"
+configs:
+  - "dtype_cpu [dtype=float32]"
+  - "dtype_cpu [dtype=float64]"
