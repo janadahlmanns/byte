@@ -1,0 +1,14 @@
+# float32 vs float64 in full EA runs on the A100 (plan Step 36, realistic case):
+# the lookup config (n = 11, 50 generations) and the large config (n = 50, 10 generations),
+# each in both types, per_child mutation (configs/sweeps/dtype_lookup.yaml, dtype_large.yaml).
+# All four one after another in ONE job on one A100 (user, 2026-12-06: no job array), so
+# every run sees the same machine:
+#   sbatch.tinygpu --partition=a100 --gres=gpu:a100:1 --time=06:00:00 hpc/tinygpu_job.sh dtype_a100
+# Expected: lookup a few minutes each, large float32 ~35-40 min, large float64 unknown
+# (the measurement); 6 h leaves room for a float64 slowdown of up to ~5x.
+description: "float32 vs float64: lookup (n = 11, 50 gens) and large (n = 50, 10 gens), per_child, one A100, one after another"
+configs:
+  - "dtype_lookup [dtype=float32]"
+  - "dtype_lookup [dtype=float64]"
+  - "dtype_large [dtype=float32]"
+  - "dtype_large [dtype=float64]"
