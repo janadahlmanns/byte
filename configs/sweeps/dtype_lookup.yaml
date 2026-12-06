@@ -1,0 +1,17 @@
+# ============================================================
+# LOOKUP CONFIG in float32 and float64 on the A100 (plan Step 36, realistic case, 2026-12-06)
+# ============================================================
+# The production lookup config (n = 11, population 260, 300 runs, 50 generations) with
+# per_child mutation, once in float32 (production) and once in float64; everything else
+# identical, seeds included. float32 and float64 round differently, so the runs may drift
+# apart: compare time per worm-tick (generations.csv, us_per_run_tick) next to time per
+# generation. A few minutes each on an A100.
+# Run as part of the preset dtype_a100 (one job, one A100, see the preset).
+# ============================================================
+base: ea_from_lookup_tensor_cuda
+set:
+  experiment.output_folder: "data/dtype_a100/"
+  experiment.simulation_name: "dtype_lookup"
+  experiment.evolutionary_algorithm.mutation_rng: per_child
+vary:
+  experiment.evaluator.dtype: [float32, float64]

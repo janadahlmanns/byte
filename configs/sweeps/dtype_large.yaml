@@ -1,0 +1,22 @@
+# ============================================================
+# LARGE CONFIG in float32 and float64 on the A100 (plan Step 36, realistic case, 2026-12-06)
+# ============================================================
+# The production large config (n = 50, population 1000, 300 runs, elite 50) with per_child
+# mutation and 10 instead of 150 generations, once in float32 (production) and once in
+# float64. Everything else is identical, seeds included. The two runs start from the same
+# genomes and seeds, but float32 and float64 round differently, so their lifespans and
+# evolution drift apart over the generations: compare time per worm-tick (generations.csv,
+# us_per_run_tick) next to time per generation.
+# Expected on an A100: float32 ~3.5-4 min per generation (the 150-generation run averaged
+# 227 s with shared mutation); float64 slower by an unknown factor (the A100 computes float64
+# at half its float32 rate; on the RTX 3070, 1/64, it was 2.7x at n = 50).
+# Run as part of the preset dtype_a100 (one job, one A100, see the preset).
+# ============================================================
+base: ea_from_random_large_tensor_cuda
+set:
+  experiment.output_folder: "data/dtype_a100/"
+  experiment.simulation_name: "dtype_large"
+  experiment.evolutionary_algorithm.num_generations: 10
+  experiment.evolutionary_algorithm.mutation_rng: per_child
+vary:
+  experiment.evaluator.dtype: [float32, float64]
