@@ -1,0 +1,39 @@
+{
+ "generations_done": 33,
+ "elapsed_s": 11422,
+ "wall_s_per_gen_mean_gens2plus": 352.7,
+ "ea_s_per_gen_mean": 15.8,
+ "ea_s_min_max": [
+  14.76,
+  17.55
+ ],
+ "us_per_run_tick_median_gens2plus": 35.51,
+ "us_per_tick_normal_vs_capped": [
+  35.5,
+  35.98
+ ],
+ "capped_generations": [
+  23,
+  26,
+  27,
+  30,
+  32
+ ],
+ "mean_lifespan_first_last": [
+  27.68948333333333,
+  34.829
+ ],
+ "fitness_mean_gen2_gen33": [
+  25.38,
+  34.83
+ ],
+ "projection_total_h": {
+  "flat (last 10 gens' wall)": 15.2,
+  "lifespan trend +0.148/gen (linear)": 18.7,
+  "mean lifespan 45 from now": 19.2,
+  "mean lifespan 65 from now": 26.2
+ },
+ "lifespan_slope_per_gen": 0.1481,
+ "us_per_tick_last10": 35.46,
+ "wall_last10": 371.2
+}
