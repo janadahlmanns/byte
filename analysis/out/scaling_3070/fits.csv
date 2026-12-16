@@ -1,0 +1,28 @@
+machine,dimension,backend,metric,exponent_k,prefactor,x_min,x_max,points,local_exponents (x_mid:k)
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,cuda,evaluate,1.789,0.0076202,11,50,5,15:1.70 24:1.27 35:2.30 45:2.76
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,cuda,us,1.783,0.0294548,11,50,5,15:1.43 24:1.35 35:2.81 45:2.35
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,cuda,ea,2.808,2.23328e-05,11,50,5,15:1.75 24:3.04 35:3.92 45:3.62
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,cuda,evaluate,0.823,0.0144909,25,25600,11,35:0.44 71:0.42 141:0.56 283:0.71 566:1.16 1131:0.48 2263:1.23 4525:0.75 9051:1.23 18102:1.19
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,cuda,us,-0.263,8.59805,25,25600,11,35:-0.87 71:-0.57 141:-0.64 283:-0.26 566:-0.21 1131:-0.26 2263:0.03 4525:-0.07 9051:0.01 18102:-0.12
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,cuda,ea,0.799,0.000750771,25,25600,11,35:0.15 71:0.43 141:0.49 283:0.82 566:0.53 1131:1.61 2263:0.22 4525:1.28 9051:1.10 18102:1.06
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,cuda,evaluate,0.692,0.027083,25,25600,11,35:0.16 71:0.32 141:0.39 283:0.60 566:0.77 1131:0.76 2263:0.88 4525:0.89 9051:0.96 18102:0.96
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,cuda,us,-0.316,11.2569,25,25600,11,35:-0.91 71:-0.61 141:-0.63 283:-0.38 566:-0.26 1131:-0.23 2263:-0.21 4525:-0.08 9051:-0.05 18102:-0.02
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,cuda,ea,0.115,0.0149601,25,25600,11,35:0.06 71:0.11 141:-0.11 283:0.11 566:0.00 1131:0.05 2263:0.10 4525:0.18 9051:0.43 18102:0.64
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,cpu,evaluate,3.123,0.00201552,11,50,5,15:2.88 24:3.11 35:3.39 45:3.50
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,cpu,us,3.120,0.00763057,11,50,5,15:2.79 24:3.20 35:3.48 45:3.33
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,cpu,ea,2.693,3.22067e-05,11,50,5,15:1.58 24:2.95 35:3.36 45:4.57
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,cpu,evaluate,1.063,0.0305065,25,400,5,35:0.61 71:1.22 141:1.11 283:1.21
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,cpu,us,-0.046,20.3105,25,400,5,35:-0.67 71:0.10 141:0.08 283:0.17
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,cpu,ea,0.291,0.00843719,25,400,5,35:-0.47 71:0.31 141:0.51 283:0.70
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,cpu,evaluate,0.962,0.0488189,25,400,4,50:0.87 141:1.07 283:1.04
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,cpu,us,-0.020,16.8812,25,400,4,50:-0.08 141:-0.01 283:0.12
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,cpu,ea,0.051,0.0209605,25,400,4,50:0.03 141:0.05 283:0.10
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,scalar,evaluate,2.723,0.0186694,11,50,5,15:2.50 24:2.48 35:3.32 45:3.09
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,scalar,us,2.681,0.079429,11,50,5,15:2.42 24:2.35 35:3.46 45:3.13
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",neurons,scalar,ea,2.636,3.94124e-05,11,50,5,15:1.68 24:2.65 35:3.59 45:4.17
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,scalar,evaluate,1.113,0.0784739,25,400,5,35:1.49 71:0.97 141:1.06 283:1.02
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,scalar,us,0.016,49.4297,25,400,5,35:0.23 71:-0.08 141:-0.02 283:-0.01
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",population,scalar,ea,0.528,0.00304678,25,400,5,35:0.35 71:0.33 141:1.07 283:0.18
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,scalar,evaluate,1.005,0.132818,25,400,5,35:1.04 71:1.01 141:1.01 283:0.95
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,scalar,us,0.012,50.4528,25,400,5,35:0.08 71:-0.01 141:-0.01 283:0.00
+"12th Gen Intel(R) Core(TM) i7-12700 (20 cores), NVIDIA GeForce RTX 3070 — cip7b2, cip7e1",runs,scalar,ea,-0.164,0.077663,25,400,5,35:1.28 71:-1.57 141:0.10 283:0.10

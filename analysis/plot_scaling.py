@@ -107,7 +107,8 @@ def machine_of(system):
     gpu = gpus[0]["name"] if isinstance(gpus, list) and gpus else "no GPU"
     allowed = system.get("cpus_allowed")
     cores = allowed["count"] if isinstance(allowed, dict) else system.get("cpu_count", "?")
-    return f"{system.get('cpu_model', '?')} ({cores} cores), {gpu}", system.get("hostname", "?")
+    # The count is of logical CPUs (hardware threads), e.g. 20 on the 12-core i7-12700.
+    return f"{system.get('cpu_model', '?')} ({cores} threads), {gpu}", system.get("hostname", "?")
 
 
 def load_report(report, include_disturbed=False, include_compile=()):

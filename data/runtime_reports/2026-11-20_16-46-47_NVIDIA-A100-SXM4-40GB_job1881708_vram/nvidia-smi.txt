@@ -1,0 +1,2 @@
+name, driver_version, memory.total [MiB]
+NVIDIA A100-SXM4-40GB, 620.70.06, 40960 MiB

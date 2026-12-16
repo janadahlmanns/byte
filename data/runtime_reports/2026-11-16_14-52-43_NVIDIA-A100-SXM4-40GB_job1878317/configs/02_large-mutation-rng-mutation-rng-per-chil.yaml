@@ -1,0 +1,100 @@
+# expanded from /home/woody/mfin/mfin106h/byte/configs/sweeps/large_mutation_rng.yaml, point large_mutation_rng [mutation_rng=per_child] (simulate/run_selected.py)
+experiment:
+  output_folder: data/large_mutation/
+  simulation_name: large_mutation_rng_mutation_rng-per_child
+  simulation_seed: 1
+  max_ticks: 2000
+  n_runs: 300
+  evolutionary_algorithm_enabled: true
+  genome_type: random
+  population_size: 1000
+  random_genome:
+    wiring_randomization_seed: 1
+    connectivity_degree_excitatory: 0.1
+    connectivity_degree_inhibitory: 0.1
+    modulation_degree_potentiation: 0.1
+    modulation_degree_depression: 0.1
+  evolutionary_algorithm:
+    num_generations: 6
+    elite_size: 50
+    elite_selection_metric: average
+    mutation_rate: 0.1
+    mutation_strength: 0.2
+    mutation_method: simple
+    mutation_rng: per_child
+  viz_enabled: false
+  viz_fps: 4
+  viz_brain_enabled: false
+  viz_brain_fps: 4
+  enable_per_run_tracking: false
+  enable_per_tick_tracking: false
+  enable_heat_map_tracking: false
+  evaluator:
+    backend: tensor
+    device: cuda
+    dtype: float32
+    philox_rounds: 10
+    compile: true
+world:
+  grid_width: 51
+  grid_height: 51
+  start_pos:
+  - 26
+  - 26
+food:
+- phase_from: 0
+  feeding_paradigm:
+    initial: true
+    regrow: false
+  initial_fraction_per_cell: 0.1
+  regrow_time: 31
+- phase_from: 100
+  feeding_paradigm:
+    initial: true
+    regrow: true
+  initial_fraction_per_cell: 0.025
+  regrow_time: 8
+worm:
+  speed: 1
+  energy_capacity: 30
+  metabolic_rate: 1
+  movement_cost: 1
+  sensors:
+    active:
+    - current_field
+    - adjacent_binary
+  decisionmaking:
+    version: plasticity
+    brain: true
+brain:
+  n_neurons: 50
+  threshold: 0.5
+  noise_level: 0.05
+  sensory_mapping:
+    on_food:
+    - 0
+    - 1.0
+    - 0.9
+    food_north:
+    - 1
+    - 0.8
+    - 0.9
+    food_east:
+    - 2
+    - 0.8
+    - 0.9
+    food_south:
+    - 3
+    - 0.8
+    - 0.9
+    food_west:
+    - 4
+    - 0.8
+    - 0.9
+  output_mapping:
+    5: stay
+    6: move_north
+    7: move_east
+    8: move_south
+    9: move_west
+  max_decision_delay: 2.0

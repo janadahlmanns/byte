@@ -179,7 +179,7 @@ def draw_waterfall(jobs, machine, out):
     from matplotlib.patches import Patch
     axes[0].legend(handles=[Patch(color=SERIES[0], label="scalar CPU"), Patch(color=SERIES[1], label="tensor CUDA")],
                    fontsize=7, frameon=False, labelcolor=INK, loc="upper right")
-    fig.suptitle("Version waterfall: production lookup config (P 260, R 300, n = 11)", x=0.01, ha="left",
+    fig.suptitle("Version waterfall: lookup config (P 260, R 300, n = 11)", x=0.01, ha="left",
                  fontsize=11, color=INK, fontweight="bold")
     fig.text(0.01, 0.005, f"{machine}. One run per commit, 5 generations; per generation = interval between "
              f"run_ea's '[Gen k/N] Saved' lines, generations 2-4. Data: versions.csv.",

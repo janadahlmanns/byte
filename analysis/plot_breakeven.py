@@ -13,6 +13,8 @@ random, n50):
   (c) speed-up scalar / CUDA for both, with the break-even (speed-up 1) interpolated
       log-log between the measured points
 
+and the same family with (a) and (b) only (breakeven_<family>_ab.png / .pdf).
+
 `--scaling REPORT...` adds the Step 22 population sweep (scaling_population_*, same
 base as the random family but elite_size 10) as a separate reference series in the
 random family's panels; it is never merged with the new points.
@@ -39,7 +41,7 @@ from analysis.plot_neuron_scaling import INK, INK2, MARKERS, SERIES, SURFACE, _s
 
 ROW = re.compile(r"^breakeven_(lookup|random|n50)_(scalar|cuda) \[population_size=(\d+)\]$")
 FAMILIES = {
-    "lookup": "production lookup config, n = 11, R = 300",
+    "lookup": "lookup config, n = 11, R = 300",
     "random": "random genomes (Step 22 base), n = 11, R = 100",
     "n50": "random genomes, n = 50, R = 300",
 }
@@ -181,73 +183,96 @@ def summarise(points):
     return rows, results
 
 
+def _panel_a(ax, r, fam, scaling):
+    Ps = r["Ps"]
+    for i, (be, lab, key) in enumerate((("scalar", "scalar: evaluation", "sim_q"),
+                                        ("cuda", "CUDA: simulation (no compile)", "sim_q"))):
+        q = [p[key] for p in r["s"][be]]
+        ax.errorbar(Ps, [x[1] for x in q], yerr=[[x[1] - x[0] for x in q], [x[2] - x[1] for x in q]],
+                    color=SERIES[i], marker=MARKERS[i], linewidth=1.6, capsize=3, label=lab)
+        w = [p["whole_q"][1] for p in r["s"][be]]
+        ax.plot(Ps, w, color=SERIES[i], linestyle="--", linewidth=1, label=f"{be}: whole EA generation")
+    if scaling and fam == "random":
+        for i, be in enumerate(("scalar", "cuda")):
+            pts = sorted((p for p in scaling if p["backend"] == be), key=lambda p: p["x"])
+            if pts:
+                ax.plot([p["x"] for p in pts], [float(np.median(p["evaluate"])) for p in pts],
+                        linestyle="none", marker=MARKERS[i], markerfacecolor=SURFACE,
+                        markeredgecolor=SERIES[i], label=f"Step 22 {be} (elite 10)")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    _style(ax, "(a) Seconds per generation (gens 1-3, median, IQR)", "population size P (log)", "seconds (log)")
+    ax.legend(fontsize=7, frameon=False, labelcolor=INK)
+
+
+def _panel_b(ax, r):
+    Ps = r["Ps"]
+    for i, be in enumerate(("scalar", "cuda")):
+        ax.plot(Ps, [p["wall"] for p in r["s"][be]], color=SERIES[i], marker=MARKERS[i], linewidth=1.6,
+                label=f"{be}")
+    caches = sorted({p["cache"] for p in r["s"]["cuda"] if p["cache"]})
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    _style(ax, "(b) Total wall time per config (4 generations)", "population size P (log)", "seconds (log)")
+    ax.legend(fontsize=7, frameon=False, labelcolor=INK,
+              title=f"CUDA compile cache at start: {', '.join(caches) or 'unknown'}", title_fontsize=6.5)
+
+
+def _panel_c(ax, r):
+    Ps = r["Ps"]
+    ax.plot(Ps, r["sp_sim"], color=SERIES[0], marker=MARKERS[0], linewidth=1.6, label="per generation (simulation)")
+    ax.plot(Ps, r["sp_wall"], color=SERIES[1], marker=MARKERS[1], linewidth=1.6, label="total wall time")
+    ax.axhline(1, color=INK2, linewidth=0.8)
+    for x in r["be_sim"][0]:
+        ax.axvline(x, color=SERIES[0], linestyle=":", linewidth=0.9)
+    for x in r["be_wall"][0]:
+        ax.axvline(x, color=SERIES[1], linestyle=":", linewidth=0.9)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    _style(ax, "(c) Speed-up scalar / CUDA (>1: CUDA faster)", "population size P (log)", "speed-up (log)")
+    ax.legend(fontsize=7, frameon=False, labelcolor=INK)
+
+
 def draw(results, machine, out, scaling=None):
+    """Per family: breakeven_<fam>.png/.pdf with panels (a)-(c), and breakeven_<fam>_ab.png/.pdf
+    with (a) and (b) only (user, 2026-12-05), from the same panel functions."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
     written = []
     plain = FuncFormatter(lambda v, _: f"{v:g}")
+    sparse = FuncFormatter(lambda v, _: f"{v:g}" if f"{v:.0e}"[0] in "25" else "")
     for fam, r in results.items():
-        fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.6), facecolor=SURFACE)
-        Ps = r["Ps"]
-        ax = axes[0]
-        for i, (be, lab, key) in enumerate((("scalar", "scalar: evaluation", "sim_q"),
-                                            ("cuda", "CUDA: simulation (no compile)", "sim_q"))):
-            q = [p[key] for p in r["s"][be]]
-            ax.errorbar(Ps, [x[1] for x in q], yerr=[[x[1] - x[0] for x in q], [x[2] - x[1] for x in q]],
-                        color=SERIES[i], marker=MARKERS[i], linewidth=1.6, capsize=3, label=lab)
-            w = [p["whole_q"][1] for p in r["s"][be]]
-            ax.plot(Ps, w, color=SERIES[i], linestyle="--", linewidth=1, label=f"{be}: whole EA generation")
-        if scaling and fam == "random":
-            for i, be in enumerate(("scalar", "cuda")):
-                pts = sorted((p for p in scaling if p["backend"] == be), key=lambda p: p["x"])
-                if pts:
-                    ax.plot([p["x"] for p in pts], [float(np.median(p["evaluate"])) for p in pts],
-                            linestyle="none", marker=MARKERS[i], markerfacecolor=SURFACE,
-                            markeredgecolor=SERIES[i], label=f"Step 22 {be} (elite 10)")
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        _style(ax, "(a) Seconds per generation (gens 1-3, median, IQR)", "population size P (log)", "seconds (log)")
-        ax.legend(fontsize=7, frameon=False, labelcolor=INK)
-        ax = axes[1]
-        for i, be in enumerate(("scalar", "cuda")):
-            ax.plot(Ps, [p["wall"] for p in r["s"][be]], color=SERIES[i], marker=MARKERS[i], linewidth=1.6,
-                    label=f"{be}")
-        caches = sorted({p["cache"] for p in r["s"]["cuda"] if p["cache"]})
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        _style(ax, "(b) Total wall time per config (4 generations)", "population size P (log)", "seconds (log)")
-        ax.legend(fontsize=7, frameon=False, labelcolor=INK,
-                  title=f"CUDA compile cache at start: {', '.join(caches) or 'unknown'}", title_fontsize=6.5)
-        ax = axes[2]
-        ax.plot(Ps, r["sp_sim"], color=SERIES[0], marker=MARKERS[0], linewidth=1.6, label="per generation (simulation)")
-        ax.plot(Ps, r["sp_wall"], color=SERIES[1], marker=MARKERS[1], linewidth=1.6, label="total wall time")
-        ax.axhline(1, color=INK2, linewidth=0.8)
-        for x in r["be_sim"][0]:
-            ax.axvline(x, color=SERIES[0], linestyle=":", linewidth=0.9)
-        for x in r["be_wall"][0]:
-            ax.axvline(x, color=SERIES[1], linestyle=":", linewidth=0.9)
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        _style(ax, "(c) Speed-up scalar / CUDA (>1: CUDA faster)", "population size P (log)", "speed-up (log)")
-        ax.legend(fontsize=7, frameon=False, labelcolor=INK)
-        for ax in axes:
-            ax.xaxis.set_major_locator(FixedLocator(Ps))
-            ax.xaxis.set_major_formatter(plain)
-            ax.xaxis.set_minor_locator(NullLocator())
-            ax.yaxis.set_major_formatter(plain)
-            ax.yaxis.set_minor_formatter(plain)       # log axes label minor ticks too
-        fig.suptitle(f"Break-even, {FAMILIES[fam]}", x=0.01, ha="left", fontsize=11, color=INK,
-                     fontweight="bold")
-        fig.text(0.01, 0.005, f"{machine}. Break-even per generation: {r['be_sim'][1]}; total: "
-                 f"{r['be_wall'][1]}. The scalar code runs one genome per worker (min(P, cores) busy). "
-                 f"Data: breakeven.csv.", fontsize=6.5, color=INK2, wrap=True)
-        fig.tight_layout(rect=(0, 0.05, 1, 0.94))
-        for ext in ("png", "pdf"):
-            fig.savefig(out / f"breakeven_{fam}.{ext}", dpi=200, facecolor=SURFACE)
-            written.append(out / f"breakeven_{fam}.{ext}")
-        plt.close(fig)
+        for suffix, panels, size in (("", "abc", (15.5, 4.6)), ("_ab", "ab", (10.8, 4.6))):
+            fig, axes = plt.subplots(1, len(panels), figsize=size, facecolor=SURFACE)
+            for ax, which in zip(axes, panels):
+                if which == "a":
+                    _panel_a(ax, r, fam, scaling)
+                elif which == "b":
+                    _panel_b(ax, r)
+                else:
+                    _panel_c(ax, r)
+            for ax in axes:
+                ax.xaxis.set_major_locator(FixedLocator(r["Ps"]))
+                ax.xaxis.set_major_formatter(plain)
+                ax.xaxis.set_minor_locator(NullLocator())
+                ax.yaxis.set_major_formatter(plain)
+                # Log axes label minor ticks too; over more than ~1 decade only 2x and 5x
+                # (otherwise 60/70/80/90 overlap).
+                lo, hi = ax.get_ylim()
+                ax.yaxis.set_minor_formatter(plain if hi / lo < 15 else sparse)
+            fig.suptitle(f"Break-even, {FAMILIES[fam]}", x=0.01, ha="left", fontsize=11, color=INK,
+                         fontweight="bold")
+            note = (f"{machine}. Break-even per generation: {r['be_sim'][1]}; total: {r['be_wall'][1]}. "
+                    if "c" in panels else f"{machine}. ")
+            fig.text(0.01, 0.005, note + "The scalar code runs one genome per worker process (min(P, workers) busy). "
+                     "Data: breakeven.csv.", fontsize=6.5, color=INK2, wrap=True)
+            fig.tight_layout(rect=(0, 0.05, 1, 0.94))
+            for ext in ("png", "pdf"):
+                fig.savefig(out / f"breakeven_{fam}{suffix}.{ext}", dpi=200, facecolor=SURFACE)
+                written.append(out / f"breakeven_{fam}{suffix}.{ext}")
+            plt.close(fig)
     return written
 
 

@@ -1,0 +1,31 @@
+{
+ "device": "cuda",
+ "gpu": "NVIDIA GeForce RTX 3070",
+ "code": "0996a17005",
+ "compile_cache": "/tmp/torchinductor_lu08mika/byte-w512-v1",
+ "compile": true,
+ "repeats": 3,
+ "idle_before": "ok",
+ "points": {
+  "11": {
+   "P": 260,
+   "R": 300,
+   "rule": {
+    "float32": 78000,
+    "float64": 78000
+   },
+   "common": 78000,
+   "lifespans_agree": 1.0
+  },
+  "50": {
+   "P": 260,
+   "R": 100,
+   "rule": {
+    "float32": 8929,
+    "float64": 7389
+   },
+   "common": 7389,
+   "lifespans_agree": 0.9323
+  }
+ }
+}

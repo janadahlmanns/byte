@@ -1,0 +1,52 @@
+{
+ "n": 2000,
+ "mean_ticks": 228.86,
+ "results": {
+  "fs_dest": {
+   "path": "/proj/ciptmp/lu08mika/byte/data",
+   "fstype": "nfs4",
+   "mount": "/proj/ciptmp",
+   "network": true,
+   "ram": false
+  },
+  "fs_local": {
+   "path": "/tmp",
+   "fstype": "tmpfs",
+   "mount": "/tmp",
+   "network": false,
+   "ram": true
+  },
+  "per_call@dest": {
+   "total_s": 25.364351046970114,
+   "ms_per_dataset": 6.3410877617425285,
+   "mib": 24.1379451751709
+  },
+  "one_file@dest": {
+   "total_s": 4.399877552001271,
+   "ms_per_dataset": 1.0999693880003178,
+   "mib": 24.143159866333008
+  },
+  "no_gzip@dest": {
+   "total_s": 2.902925651986152,
+   "ms_per_dataset": 0.725731412996538,
+   "mib": 107.61463165283203
+  },
+  "per_call@local": {
+   "total_s": 2.957457810000051,
+   "ms_per_dataset": 0.7393644525000127,
+   "mib": 24.1379451751709
+  },
+  "one_file@local": {
+   "total_s": 2.3382874649832956,
+   "ms_per_dataset": 0.5845718662458239,
+   "mib": 24.143159866333008
+  },
+  "staged": {
+   "total_s": 2.6756974189775065,
+   "ms_per_dataset": 0.6689243547443766,
+   "stage_in_s": 0.0012275169719941914,
+   "stage_out_s": 0.320924197032582,
+   "mib": 24.143159866333008
+  }
+ }
+}

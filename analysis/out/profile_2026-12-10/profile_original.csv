@@ -1,0 +1,17 @@
+row,indent,random
+Simulating worms (simulate_run),0,98.87
+Decision loop (decide),1,95.56
+Neuron update (input sum + threshold),2,15.54
+Connection.propagate (w x activity x reliability),3,2.67
+Noise draw (rng.normal),3,5.36
+np.tanh threshold,3,1.76
+Plasticity (Connection.update),2,65.47
+Modulation sum (sum over modulators),3,36.09
+np.tanh of the modulation sum,3,15.29
+"Checks: weight zero, no modulators",3,5.74
+Plasticity formula,3,8.64
+Commit (neurons + connections),2,2.39
+"Decision bookkeeping (output state, stability)",2,1.21
+"Per-tick tracking (record, get_connection_weight)",1,0.00
+"World, senses, feeding",1,4.26
+Brain construction (init_brain),1,0.78

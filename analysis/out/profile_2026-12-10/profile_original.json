@@ -1,0 +1,7 @@
+{
+ "random": {
+  "base": 504.60000000008046,
+  "procs": 16,
+  "file": "data/profiling/2026-12-10_original/pyspy_profile_random.json"
+ }
+}

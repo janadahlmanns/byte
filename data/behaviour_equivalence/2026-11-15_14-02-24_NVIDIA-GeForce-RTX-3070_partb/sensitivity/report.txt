@@ -1,0 +1,27 @@
+Sensitivity curve, part b (plan Step 12d; post-hoc, the run's verdict is unchanged)
+  run 2026-11-15_14-02-24_NVIDIA-GeForce-RTX-3070_partb
+
+  [OK ] identity arm equals the run's T bit for bit
+
+Lifespan, judged against S1 with the floors S2/S3 and the unchanged criteria
+  arm                        bias  bias %     rho  KS share       D  detected by
+  T (production, no change)   -0.003  -0.01%  0.9307     0.00%  0.0059  -
+  S2 (floor)               +0.101  +0.19%  0.9365     1.00%  0.0053  -
+  S3 (floor)               +0.087  +0.16%  0.9227     0.00%  0.0075  -
+  noise_level x1.5         +0.034  +0.07%  0.9113     3.00%  0.0057  -
+  noise_level x2           -0.400  -0.76%  0.9099     7.00%  0.0075  3_ks_share
+  noise_level x3           -3.499  -6.64%  0.8905    17.00%  0.0442  1_rank, 2_bias, 3_ks_share, 4_pooled_D
+  noise_level x5          -11.860 -22.52%  0.8334    50.00%  0.1494  1_rank, 2_bias, 3_ks_share, 4_pooled_D
+  threshold 0.51           -0.150  -0.29%  0.9464     1.00%  0.0068  -
+  threshold 0.52           -0.179  -0.34%  0.9473     3.00%  0.0062  -
+  threshold 0.55           -1.324  -2.51%  0.9165    14.00%  0.0207  2_bias, 3_ks_share, 4_pooled_D
+
+Decision statistics, paired run by run (same genome, same world); mean difference, 95% CI over genomes
+  move_stay      (S1 mean 0.2278)  T-S1 +0.0021 (-0.0071..+0.0112)   floor S2-S1 +0.0047 (-0.0030..+0.0124)
+  move_N         (S1 mean 0.0456)  T-S1 +0.0001 (-0.0039..+0.0042)   floor S2-S1 -0.0019 (-0.0055..+0.0018)
+  move_E         (S1 mean 0.0485)  T-S1 +0.0013 (-0.0031..+0.0057)   floor S2-S1 -0.0002 (-0.0045..+0.0041)
+  move_S         (S1 mean 0.5528)  T-S1 -0.0035 (-0.0126..+0.0057)   floor S2-S1 -0.0035 (-0.0099..+0.0028)
+  move_W         (S1 mean 0.1253)  T-S1 -0.0000 (-0.0054..+0.0054)   floor S2-S1 +0.0009 (-0.0048..+0.0067)
+  no_decision    (S1 mean 0.0000)  T-S1 +0.0000 (+0.0000..+0.0000)   floor S2-S1 +0.0000 (+0.0000..+0.0000)
+  first_food     (S1 mean 7.0268)  T-S1 +0.1097 (-0.5070..+0.7264)   floor S2-S1 +0.0603 (-0.2267..+0.3472)
+  eats_per_tick  (S1 mean 0.0735)  T-S1 -0.0003 (-0.0017..+0.0011)   floor S2-S1 -0.0001 (-0.0017..+0.0014)

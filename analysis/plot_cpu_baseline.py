@@ -67,6 +67,27 @@ def machine_key(system):
                 label=f"{cpu} ({threads_text(int(threads), phys)})" + (f" + {gpu}" if gpu else ""))
 
 
+def short_gpu(name):
+    """'NVIDIA GeForce RTX 3070' -> 'RTX 3070'; 'NVIDIA A100-SXM4-40GB' -> 'A100-SXM4-40GB'."""
+    return re.sub(r"^(NVIDIA )?(GeForce )?", "", name or "?")
+
+
+def device_label(point):
+    """What a bar ran on: the GPU for CUDA runs (not the host CPU), else CPU + threads."""
+    m = point["machine"]
+    if point["backend"] == "cuda":
+        return f"{short_gpu(m['gpu'])}\nGPU"
+    return f"{short_cpu(m['cpu'])}\n" + compact_threads(m["threads"], m["phys"]).replace(" / ", "\n")
+
+
+def compact_threads(threads, phys):
+    if phys is None:
+        return f"{threads} thr"
+    if phys == threads:
+        return f"{phys} cores"
+    return f"{threads} thr / {phys} cores"
+
+
 def threads_text(threads, phys):
     if phys is None:
         return f"{threads} threads, cores not recorded"
@@ -185,7 +206,9 @@ def draw(points, rows, ref, out):
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
     sizes = [s for s in ("n11", "n50") if any(r["size"] == s for r in rows)]
-    fig, axes = plt.subplots(1, len(sizes) + 1, figsize=(6.2 * (len(sizes) + 1), 5), facecolor=SURFACE)
+    nbars = [sum(r["size"] == sz for r in rows) for sz in sizes]
+    fig, axes = plt.subplots(1, len(sizes) + 1, figsize=(4.0 + 0.75 * sum(nbars) + 5.0, 5.4), facecolor=SURFACE,
+                             gridspec_kw={"width_ratios": nbars + [max(5, min(nbars))]})
     titles = {"n11": "(a) n = 11, lookup config, P 260, R 300", "n50": "(b) n = 50, P 64, R 100"}
     colour = {"scalar": SERIES[0], "cpu": SERIES[2], "cuda": SERIES[1]}
     for ax, size in zip(axes, sizes):
@@ -196,15 +219,12 @@ def draw(points, rows, ref, out):
                    yerr=[[r["median_s"] - r["q25"]], [r["q75"] - r["median_s"]]], capsize=3)
             txt = f"{r['median_s']:.3g} s"
             if r["vs_ref_scalar"] and not (p["machine"]["label"] == ref and p["backend"] == "scalar"):
-                txt += f"\n×{r['vs_ref_scalar']:.2g} vs ref scalar"
+                txt += f"\n×{r['vs_ref_scalar']:.2g}"
             if r["gpu_lead"] and r["fastest_cpu"]:
-                txt += f"\nGPU {r['gpu_lead']:.3g}× faster"
-            ax.text(i, r["median_s"] * 1.06, txt, ha="center", va="bottom", fontsize=6.5, color=INK)
+                txt += f"\nGPU\n{r['gpu_lead']:.3g}× faster"
+            ax.text(i, r["median_s"] * 1.06, txt, ha="center", va="bottom", fontsize=6.3, color=INK)
         ax.set_xticks(range(len(rs)))
-        ax.set_xticklabels([f"{r['code']}\n{short_cpu(r['point']['machine']['cpu'])}\n"
-                            + threads_text(r['point']['machine']['threads'], r['point']['machine']['phys'])
-                            .replace(", ", "\n").replace(" on ", "\non ")
-                            for r in rs], fontsize=6.2)
+        ax.set_xticklabels([f"{r['code']}\n{device_label(r['point'])}" for r in rs], fontsize=6.3)
         ax.set_yscale("log")
         ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ""))
@@ -240,7 +260,8 @@ def draw(points, rows, ref, out):
            "seconds per EA generation (log)")
     fig.suptitle("CPU baseline: many-core server CPU vs the uni PC's CPU and GPU", x=0.01, ha="left",
                  fontsize=11, color=INK, fontweight="bold")
-    fig.text(0.01, 0.005, f"Reference (speed-ups): {ref}. Whole EA generation from [EA timing], generations 1+, "
+    fig.text(0.01, 0.005, f"×N: speed-up against the reference's scalar run; reference: {ref}. thr = threads (logical "
+             f"CPUs); 'N cores' = one thread per physical core. Whole EA generation from [EA timing], generations 1+, "
              f"tensor without compile warm-up. The scalar code runs one genome per worker. Data: cpu_baseline.csv.",
              fontsize=6.5, color=INK2, wrap=True)
     fig.tight_layout(rect=(0, 0.05, 1, 0.93))

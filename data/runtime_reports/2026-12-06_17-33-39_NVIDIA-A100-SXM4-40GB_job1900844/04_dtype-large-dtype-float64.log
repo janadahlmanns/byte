@@ -1,0 +1,70 @@
+$ /opt/venv/bin/python -m simulate.run_ea --config /home/woody/mfin/mfin106h/byte/data/runtime_reports/2026-12-06_17-33-39_NVIDIA-A100-SXM4-40GB_job1900844/configs/04_dtype-large-dtype-float64.yaml
+[tensor-evaluator] backend=tensor mode=live device=cuda dtype=float64 width=auto contraction=sequential rng=philox4x32-10 compile=on tf32=off gpu=NVIDIA A100-SXM4-40GB compile_cache=/home/woody/mfin/mfin106h/byte-cache/inductor/byte-w512-v1 tracking_stage=none compact_below=0.9
+[EA Config] Population: 1000, Generations: 10, Elite: 50
+[EA Config] Selection metric: average, Mutation rate: 0.1, Mutation strength: 0.2
+[EA Config] Mutation method: simple, mutation RNG: per_child
+
+[HDF5 Init] File created: data/dtype_a100/2026-12-06_18-15-28_dtype_large_dtype-float64_j1900844.h5
+[EA Config] Genome workers: 32 (serial below 64 genomes)
+[tensor-evaluator] 1000 genomes x 300 runs in 156.87s (232 iterations, 676 ms/iteration, slot utilisation 98%, longest run 127 ticks, 11 compactions, width 40960 -> 2; width: memory cap: all 300000 runs would need ~227.5 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 5918461, 26.50 us/run-tick; memory: peak reserved 15638 MiB, peak allocated 9969 MiB; width 40960 of 300000, all runs need ~233494 MiB (est.)
+[tensor-evaluator] compile: warm-up 23.67 s, 3 new graph(s)
+[EA timing] gen 0: genomes 4.801 s, evaluate 156.890 s, run-ticks 5918461, 26.51 us/run-tick, select+save 0.215 s
+[tensor-evaluator] 1000 genomes x 300 runs in 247.77s (280 iterations, 885 ms/iteration, slot utilisation 98%, longest run 129 ticks, 13 compactions, width 40928 -> 2; width: memory cap: all 300000 runs would need ~227.6 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 7669106, 32.31 us/run-tick; memory: peak reserved 15640 MiB, peak allocated 9971 MiB; width 40928 of 300000, all runs need ~233677 MiB (est.)
+[tensor-evaluator] compile: warm-up 10.56 s, 1 new graph(s)
+[EA timing] gen 1: genomes 3.505 s, evaluate 247.808 s, run-ticks 7669106, 32.31 us/run-tick, select+save 0.255 s
+[18:22:22] [Gen 2/10] Saved. Max: 33.84, Median: 26.57, Mean: 25.56, Std: 3.72
+[tensor-evaluator] 1000 genomes x 300 runs in 257.13s (288 iterations, 893 ms/iteration, slot utilisation 98%, longest run 136 ticks, 12 compactions, width 40961 -> 2; width: memory cap: all 300000 runs would need ~227.5 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8377924, 30.69 us/run-tick; memory: peak reserved 15634 MiB, peak allocated 9969 MiB; width 40961 of 300000, all runs need ~233491 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.07 s, 0 new graph(s)
+[EA timing] gen 2: genomes 4.360 s, evaluate 257.167 s, run-ticks 8377924, 30.70 us/run-tick, select+save 0.225 s
+[18:26:44] [Gen 3/10] Saved. Max: 33.18, Median: 29.62, Mean: 27.93, Std: 3.56
+[tensor-evaluator] 1000 genomes x 300 runs in 259.63s (296 iterations, 877 ms/iteration, slot utilisation 98%, longest run 190 ticks, 12 compactions, width 40959 -> 4; width: memory cap: all 300000 runs would need ~227.5 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8474786, 30.64 us/run-tick; memory: peak reserved 15634 MiB, peak allocated 9969 MiB; width 40959 of 300000, all runs need ~233501 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.06 s, 0 new graph(s)
+[EA timing] gen 3: genomes 4.549 s, evaluate 259.675 s, run-ticks 8474786, 30.64 us/run-tick, select+save 0.238 s
+[18:31:08] [Gen 4/10] Saved. Max: 35.01, Median: 30.06, Mean: 28.25, Std: 4.05
+[tensor-evaluator] 1000 genomes x 300 runs in 261.57s (312 iterations, 838 ms/iteration, slot utilisation 98%, longest run 158 ticks, 14 compactions, width 40980 -> 2; width: memory cap: all 300000 runs would need ~227.4 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8600681, 30.41 us/run-tick; memory: peak reserved 15640 MiB, peak allocated 9965 MiB; width 40980 of 300000, all runs need ~233385 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.06 s, 0 new graph(s)
+[EA timing] gen 4: genomes 2.505 s, evaluate 261.616 s, run-ticks 8600681, 30.42 us/run-tick, select+save 0.246 s
+[18:35:32] [Gen 5/10] Saved. Max: 36.34, Median: 30.16, Mean: 28.67, Std: 3.84
+[tensor-evaluator] 1000 genomes x 300 runs in 261.68s (312 iterations, 839 ms/iteration, slot utilisation 98%, longest run 150 ticks, 14 compactions, width 40986 -> 3; width: memory cap: all 300000 runs would need ~227.3 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8697944, 30.09 us/run-tick; memory: peak reserved 15642 MiB, peak allocated 9963 MiB; width 40986 of 300000, all runs need ~233349 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.06 s, 0 new graph(s)
+[EA timing] gen 5: genomes 4.423 s, evaluate 261.728 s, run-ticks 8697944, 30.09 us/run-tick, select+save 0.248 s
+[18:39:59] [Gen 6/10] Saved. Max: 39.85, Median: 30.24, Mean: 28.99, Std: 3.87
+[tensor-evaluator] 1000 genomes x 300 runs in 263.15s (312 iterations, 843 ms/iteration, slot utilisation 98%, longest run 153 ticks, 14 compactions, width 40979 -> 2; width: memory cap: all 300000 runs would need ~227.4 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8648485, 30.43 us/run-tick; memory: peak reserved 15636 MiB, peak allocated 9965 MiB; width 40979 of 300000, all runs need ~233389 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.07 s, 0 new graph(s)
+[EA timing] gen 6: genomes 4.171 s, evaluate 263.204 s, run-ticks 8648485, 30.43 us/run-tick, select+save 0.308 s
+[18:44:27] [Gen 7/10] Saved. Max: 40.43, Median: 30.27, Mean: 28.83, Std: 4.62
+[tensor-evaluator] 1000 genomes x 300 runs in 284.19s (952 iterations, 299 ms/iteration, slot utilisation 98%, longest run 877 ticks, 17 compactions, width 40966 -> 2; width: memory cap: all 300000 runs would need ~227.4 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8729633, 32.56 us/run-tick; memory: peak reserved 15640 MiB, peak allocated 9970 MiB; width 40966 of 300000, all runs need ~233463 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.06 s, 0 new graph(s)
+[EA timing] gen 7: genomes 3.874 s, evaluate 284.240 s, run-ticks 8729633, 32.56 us/run-tick, select+save 0.262 s
+[18:49:15] [Gen 8/10] Saved. Max: 41.67, Median: 30.28, Mean: 29.10, Std: 4.50
+[tensor-evaluator] 1000 genomes x 300 runs in 264.90s (328 iterations, 808 ms/iteration, slot utilisation 98%, longest run 180 ticks, 15 compactions, width 41007 -> 2; width: memory cap: all 300000 runs would need ~227.2 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 8860913, 29.90 us/run-tick; memory: peak reserved 15642 MiB, peak allocated 9957 MiB; width 41007 of 300000, all runs need ~233233 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.07 s, 0 new graph(s)
+[EA timing] gen 8: genomes 3.636 s, evaluate 264.953 s, run-ticks 8860913, 29.90 us/run-tick, select+save 0.313 s
+[18:53:44] [Gen 9/10] Saved. Max: 44.87, Median: 30.60, Mean: 29.54, Std: 4.72
+[tensor-evaluator] 1000 genomes x 300 runs in 324.17s (2000 iterations, 162 ms/iteration, slot utilisation 98%, longest run 2000 ticks, 18 compactions, width 40998 -> 2; width: memory cap: all 300000 runs would need ~227.3 GB of a 31.1 GB budget; the queue feeds the rest)
+[tensor-evaluator] stats: run-ticks 9006218, 35.99 us/run-tick; memory: peak reserved 15632 MiB, peak allocated 9959 MiB; width 40998 of 300000, all runs need ~233279 MiB (est.)
+[tensor-evaluator] compile: warm-up 0.07 s, 0 new graph(s)
+[EA timing] gen 9: genomes 4.126 s, evaluate 324.221 s, run-ticks 9006218, 36.00 us/run-tick, select+save 0.304 s
+[18:59:13] [Gen 10/10] Saved. Max: 47.07, Median: 30.72, Mean: 30.02, Std: 4.85
+
+================================================================================
+EVOLUTIONARY ALGORITHM COMPLETED
+================================================================================
+
+Results saved to: data/dtype_a100/2026-12-06_18-15-28_dtype_large_dtype-float64_j1900844.h5
+Total generations evolved: 10
+Final elite size: 50
+================================================================================
+
+[Plot Saved] data/dtype_a100/2026-12-06_18-15-28_dtype_large_dtype-float64_j1900844.png
+Display generation statistics plot? (y/n): Done.
+

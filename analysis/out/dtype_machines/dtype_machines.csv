@@ -1,0 +1,6 @@
+machine,device,n,measure,compile,us_per_tick_float32,us_per_tick_float64,float64_over_float32
+i7-12700,cpu,11,"EA, 3 generations",False,35.700,82.000,2.297
+RTX 3070,cuda,11,probe: 1 generation,True,0.996,1.838,1.845
+RTX 3070,cuda,50,probe: 1 generation,True,39.688,107.187,2.701
+A100,cuda,11,"EA, 50 generations",True,1.160,1.280,1.103
+A100,cuda,50,"EA, 10 generations",True,17.840,31.460,1.763

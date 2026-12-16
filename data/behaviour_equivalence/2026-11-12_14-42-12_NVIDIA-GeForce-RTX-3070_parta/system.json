@@ -1,0 +1,40 @@
+{
+ "time": "2026-11-12T14:42:18",
+ "code_version": "9ddf74bfe4",
+ "in_container": false,
+ "hostname": "cip7b2",
+ "os": "Linux-6.12.115-1-cip-amd64-x86_64-with-glibc2.41",
+ "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+ "cpu_count": 20,
+ "cpus_allowed": {
+  "count": 20,
+  "list": "0-19"
+ },
+ "container": "none",
+ "slurm": "not a Slurm job",
+ "ram_gib": 62.5,
+ "memory_limit_gib": "none",
+ "python": "3.13.5",
+ "torch": "2.13.0+cu130",
+ "torch_cuda": "13.0",
+ "cuda_available": true,
+ "mps_available": false,
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 3070",
+   "memory_gib": 7.69,
+   "capability": "8.6"
+  }
+ ],
+ "nvidia_smi_gpus": "NVIDIA GeForce RTX 3070, 615.71.10",
+ "gpu_processes_note": "nvidia-smi inside a container usually does not list processes of the host or other containers; gpu_util and gpu_mem_used in summary.csv are the whole GPU's",
+ "idle_check": {
+  "cpus_judged": "20",
+  "gpu_util_max_pct": "0",
+  "gpu_mem_used_max_mib": "80",
+  "gpu_processes": "",
+  "cpu_busy_pct": "36.7",
+  "cpu_top": "python (pid 866512) 7.30 cores",
+  "verdict": "busy: CPU 37% busy (top: python (pid 866512) 7.30 cores)"
+ }
+}

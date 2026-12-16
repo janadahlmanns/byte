@@ -176,6 +176,21 @@ def test_plot(tmp, rd2):
     check("the plot and CSV are written; the CSV's sim_s equals the case's",
           rc == 0 and (out / "tracking.png").exists() and abs(float(rows["quick"]["sim_s"]) - quick["sim_s"]) < 1e-3
           and rows["slow"]["status"].startswith("timeout"))
+    newer = Path(tmp) / "zz_newer"                 # a later report with the same case
+    (newer / "cases").mkdir(parents=True)
+    (newer / "system.json").write_text((rd2 / "system.json").read_text())
+    (newer / "cases" / "quick.json").write_text(json.dumps(dict(quick, sim_s=quick["sim_s"] + 1)))
+    try:
+        PT.main([str(rd2), str(newer), "--out", str(out)])
+        dup_refused = False
+    except SystemExit as e:
+        dup_refused = "more than one report" in str(e)
+    PT.main([str(newer), str(rd2), "--out", str(out), "--newest-wins"])
+    with open(out / "tracking.csv") as f:
+        rows = {r["case"]: r for r in csv.DictReader(f)}
+    check("a case in two reports: refused; with --newest-wins the later report's case is used",
+          dup_refused and abs(float(rows["quick"]["sim_s"]) - (quick["sim_s"] + 1)) < 1e-3
+          and rows["quick"]["report"] == "zz_newer")
 
 
 def test_scalar(tmp, files):

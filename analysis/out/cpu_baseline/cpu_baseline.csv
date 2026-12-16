@@ -1,0 +1,17 @@
+size,machine,threads,physical_cores,code,median_s_per_gen,q25,q75,wall_s,speedup_vs_reference_scalar,gpu_lead_over_this,fastest_cpu
+n11,"AMD EPYC 7502 32-Core Processor (64 threads, cores not recorded)",64,,tensor CPU,190.9625,172.7208,193.8015,858.40,0.386,33.549,False
+n11,AMD EPYC 7502 32-Core Processor (128 threads on 64 cores),128,64,tensor CPU,98.5850,87.6090,102.7635,453.64,0.747,17.320,False
+n11,"AMD EPYC 7502 32-Core Processor (16 threads, cores not recorded)",16,,scalar,78.3370,72.7638,82.4548,349.26,0.940,13.763,False
+n11,"12th Gen Intel(R) Core(TM) i7-12700 (20 threads, cores not recorded) + NVIDIA GeForce RTX 3070",20,,scalar,73.6730,65.5388,79.0517,313.45,1.000,12.943,False
+n11,"12th Gen Intel(R) Core(TM) i7-12700 (20 threads, cores not recorded) + NVIDIA GeForce RTX 3070",20,,tensor CPU,66.1520,59.1723,69.7005,304.93,1.114,11.622,False
+n11,"AMD EPYC 7502 32-Core Processor (32 threads, cores not recorded)",32,,scalar,40.5105,37.9408,42.3473,181.64,1.819,7.117,False
+n11,AMD EPYC 7502 32-Core Processor (128 threads on 64 cores),128,64,scalar,23.9750,20.5833,27.9635,117.63,3.073,4.212,False
+n11,"AMD EPYC 7502 32-Core Processor (64 threads, cores not recorded)",64,,scalar,23.5955,21.9605,24.7475,109.36,3.122,4.145,True
+n11,"12th Gen Intel(R) Core(TM) i7-12700 (20 threads, cores not recorded) + NVIDIA GeForce RTX 3070",20,,tensor CUDA,5.6920,5.4890,5.7785,39.79,12.943,,False
+n50,"12th Gen Intel(R) Core(TM) i7-12700 (20 threads, cores not recorded) + NVIDIA GeForce RTX 3070",20,,scalar,567.3800,556.0305,599.4190,2338.27,1.000,72.048,False
+n50,"12th Gen Intel(R) Core(TM) i7-12700 (20 threads, cores not recorded) + NVIDIA GeForce RTX 3070",20,,tensor CPU,301.6580,301.2110,307.8565,1179.14,1.881,38.306,False
+n50,"AMD EPYC 7502 32-Core Processor (64 threads, cores not recorded)",64,,tensor CPU,197.4300,193.5540,198.8680,770.43,2.874,25.070,False
+n50,AMD EPYC 7502 32-Core Processor (128 threads on 64 cores),128,64,scalar,188.5510,187.9380,196.7970,774.69,3.009,23.943,False
+n50,"AMD EPYC 7502 32-Core Processor (64 threads, cores not recorded)",64,,scalar,186.9740,181.9830,204.7985,806.48,3.035,23.743,False
+n50,AMD EPYC 7502 32-Core Processor (128 threads on 64 cores),128,64,tensor CPU,148.0930,143.4670,151.2125,570.10,3.831,18.805,True
+n50,"12th Gen Intel(R) Core(TM) i7-12700 (20 threads, cores not recorded) + NVIDIA GeForce RTX 3070",20,,tensor CUDA,7.8750,7.7515,8.0205,45.51,72.048,,False

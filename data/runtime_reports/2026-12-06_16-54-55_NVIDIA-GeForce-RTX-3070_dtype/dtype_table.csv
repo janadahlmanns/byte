@@ -1,0 +1,9 @@
+Brain size,Variant,Seconds per generation,µs per worm-tick,Width (runs at once),vs float32
+n = 11,"float32, own width (production)",1.51,1.00,"78,000",1.00×
+n = 11,"float32, common width",1.51,1.00,"78,000",1.00×
+n = 11,"float64, own width",2.79,1.84,"78,000",1.85×
+n = 11,"float64, common width",2.79,1.84,"78,000",1.84×
+n = 50,"float32, own width (production)",20.32,39.69,"8,929",1.00×
+n = 50,"float32, common width",19.89,38.84,"7,389",1.00×
+n = 50,"float64, own width",54.87,107.19,"7,389",2.70×
+n = 50,"float64, common width",54.89,107.24,"7,389",2.76×

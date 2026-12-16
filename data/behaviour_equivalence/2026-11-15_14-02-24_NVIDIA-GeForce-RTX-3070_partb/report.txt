@@ -1,0 +1,102 @@
+Behavioural equivalence, part b (plan Step 12): VERDICT FAIL
+  100 genomes x 100 runs; config configs/experiments/ea_from_random_large_tensor_cuda.yaml; code 9efbcad722; original 8e17e694c7
+
+Hard checks (all must hold):
+  [OK ] determinism_T_equals_Tr
+  [OK ] consistency_S1d_equals_S1_first_10_runs
+  [OK ] consistency_S2d_equals_S2_first_10_runs
+  [OK ] consistency_Td_equals_T_first_10_runs
+  [OK ] consistency_Ted_equals_Te_first_10_runs
+  [OK ] consistency_Tf64d_equals_Tf64_first_10_runs
+  [OK ] consistency_Od_equals_O_first_10_runs
+  [OK ] O0_equals_S1d
+  [OK ] O0_ran_the_same_files_as_this_checkout
+  [OK ] L1_results_identical
+  [OK ] L1_per_tick_identical
+  [OK ] O0_per_tick_identical
+  [BAD] C1_negative_control_caught
+
+L1 model (pre-drawn, the same random numbers): expected 0
+  Sp vs Tp: runs with a different lifespan 0.00%, eats 0.00%, distance 0.00%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 100.00%, <= 10: 100.00%, <= 100: 100.00% (300 runs)
+  Sp vs Tp decisions: 0 of 300 runs diverge (0.00%); 0 of 14576 ticks differ (0.00%)
+
+L1p precision (live CPU float64 vs CUDA float32, eager, the same Philox numbers)
+  Tf64 vs Te: runs with a different lifespan 3.71%, eats 1.98%, distance 3.76%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 97.65%, <= 10: 98.56%, <= 100: 100.00% (10000 runs)
+  Tf64d vs Ted decisions: 54 of 1000 runs diverge (5.40%); 685 of 51207 ticks differ (1.34%); first divergence median tick 15
+
+L1c compile (live eager vs compiled, the same numbers)
+  Te vs T: runs with a different lifespan 0.03%, eats 0.03%, distance 0.02%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 99.98%, <= 10: 99.98%, <= 100: 100.00% (10000 runs)
+  Ted vs Td decisions: 0 of 1000 runs diverge (0.00%); 0 of 51020 ticks differ (0.00%)
+
+L3 original code vs current scalar (the same seeds)
+  S1 vs O: runs with a different lifespan 0.03%, eats 0.03%, distance 0.02%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 99.99%, <= 10: 99.99%, <= 100: 100.00% (10000 runs)
+  S1d vs Od decisions: 0 of 1000 runs diverge (0.00%); 0 of 51330 ticks differ (0.00%)
+  O vs S1 lifespan: rho 1.0000, bias +0.001 (90% CI -0.001..+0.003, margin +-1.053), KS share 0.00%, pooled D 0.0001
+
+L2 live (production tensor vs scalar; different random streams): per run
+  T_vs_S1: runs with a different lifespan 46.03%, eats 24.20%, distance 38.79%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 69.03%, <= 10: 85.44%, <= 100: 99.87% (10000 runs)
+  S2_vs_S1: runs with a different lifespan 45.55%, eats 24.00%, distance 38.82%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 69.42%, <= 10: 85.41%, <= 100: 99.91% (10000 runs)
+  S3_vs_S1: runs with a different lifespan 45.76%, eats 24.64%, distance 38.12%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 69.23%, <= 10: 85.56%, <= 100: 99.89% (10000 runs)
+  T2_vs_T: runs with a different lifespan 46.10%, eats 24.11%, distance 38.76%; lifespan difference median +0 (IQR +0..+0), |diff| <= 1: 69.25%, <= 10: 85.68%, <= 100: 99.87% (10000 runs)
+
+L2 lifespans (PRIMARY: decides the verdict): PASS
+  T vs S1   rho 0.9307  bias   -0.003 (90% CI -0.234..+0.229, margin +-1.053)  KS share 0.00%  D 0.0059  capped 0.00% (ref 0.00%)  top-k overlap 2
+  S2 vs S1  rho 0.9365  bias   +0.101 (90% CI -0.157..+0.359, margin +-1.053)  KS share 1.00%  D 0.0053  capped 0.00% (ref 0.00%)  top-k overlap 3
+  S3 vs S1  rho 0.9227  bias   +0.087 (90% CI -0.114..+0.288, margin +-1.053)  KS share 0.00%  D 0.0075  capped 0.00% (ref 0.00%)  top-k overlap 2
+  S2 vs S3  rho 0.8963  bias   +0.014 (90% CI -0.313..+0.341, margin +-1.055)  KS share 1.00%  D 0.0042  capped 0.00% (ref 0.00%)  top-k overlap 2
+  T2 vs T   rho 0.9488  bias   +0.096 (90% CI -0.098..+0.291, margin +-1.053)  KS share 1.00%  D 0.0082  capped 0.00% (ref 0.00%)  top-k overlap 2
+  criteria: 1_rank ok, 2_bias ok, 3_ks_share ok, 4_pooled_D ok, 4_capped ok, 5_topk ok
+
+L2 eats (secondary, reported): PASS
+  T vs S1   rho 0.9523  bias   +0.000 (90% CI -0.034..+0.035, margin +-0.126)  KS share 0.00%  D 0.0022
+  S2 vs S1  rho 0.9680  bias   +0.024 (90% CI -0.012..+0.059, margin +-0.126)  KS share 0.00%  D 0.0039
+  S3 vs S1  rho 0.9373  bias   +0.015 (90% CI -0.018..+0.047, margin +-0.126)  KS share 0.00%  D 0.0031
+  S2 vs S3  rho 0.9520  bias   +0.009 (90% CI -0.035..+0.053, margin +-0.126)  KS share 0.00%  D 0.0043
+  T2 vs T   rho 0.9547  bias   +0.025 (90% CI -0.002..+0.053, margin +-0.126)  KS share 0.00%  D 0.0062
+  criteria: 1_rank ok, 2_bias ok, 3_ks_share ok, 4_pooled_D ok
+
+L2 distance (secondary, reported): PASS
+  T vs S1   rho 0.9558  bias   -0.047 (90% CI -0.246..+0.152, margin +-0.830)  KS share 1.00%  D 0.0049
+  S2 vs S1  rho 0.9474  bias   +0.039 (90% CI -0.161..+0.240, margin +-0.830)  KS share 0.00%  D 0.0060
+  S3 vs S1  rho 0.9107  bias   +0.042 (90% CI -0.138..+0.223, margin +-0.830)  KS share 0.00%  D 0.0054
+  S2 vs S3  rho 0.9115  bias   -0.003 (90% CI -0.241..+0.235, margin +-0.831)  KS share 1.00%  D 0.0041
+  T2 vs T   rho 0.9526  bias   +0.079 (90% CI -0.072..+0.230, margin +-0.829)  KS share 2.00%  D 0.0088
+  criteria: 1_rank ok, 2_bias ok, 3_ks_share ok, 4_pooled_D ok
+
+L2 decision statistics per genome (Td vs S1d, floor S2d vs S1d; reported, not asserted)
+  move_stay      mean S1 0.2278 T 0.2299 S2 0.2325; rho T 0.962 (floor 0.947); bias T +0.0021 (floor +0.0047)
+  move_N         mean S1 0.0456 T 0.0457 S2 0.0437; rho T 0.924 (floor 0.925); bias T +0.0001 (floor -0.0019)
+  move_E         mean S1 0.0485 T 0.0498 S2 0.0483; rho T 0.950 (floor 0.930); bias T +0.0013 (floor -0.0002)
+  move_S         mean S1 0.5528 T 0.5493 S2 0.5493; rho T 0.978 (floor 0.986); bias T -0.0035 (floor -0.0035)
+  move_W         mean S1 0.1253 T 0.1253 S2 0.1263; rho T 0.925 (floor 0.931); bias T -0.0000 (floor +0.0009)
+  no_decision    mean S1 0.0000 T 0.0000 S2 0.0000; rho T nan (floor nan); bias T +0.0000 (floor +0.0000)
+  first_food     mean S1 7.4933 T 7.2286 S2 7.6065; rho T 0.740 (floor 0.709); bias T -0.3473 (floor +0.0998)
+  eats_per_tick  mean S1 0.0735 T 0.0732 S2 0.0734; rho T 0.958 (floor 0.941); bias T -0.0003 (floor -0.0001)
+
+Controls
+  C1 noise_level x2 (must FAIL): caught (1_rank ok, 2_bias ok, 3_ks_share FAIL, 4_pooled_D ok, 4_capped ok, 5_topk ok)
+
+Blocks (mean lifespan S1 / T)
+  A: 20 genomes, 19.1 / 19.1
+  C: 80 genomes, 61.1 / 61.1
+
+Wall time per arm (by-product, NOT a benchmark: tracking on in the scalar arms)
+  T           26.7 s (compile warm-up 3.6 s)
+  Tr          27.5 s (compile warm-up 3.9 s)
+  T2          26.7 s (compile warm-up 3.7 s)
+  Te          87.7 s
+  Tf64      6386.0 s
+  C1          33.4 s (compile warm-up 6.2 s)
+  Td          20.4 s (compile warm-up 3.4 s)
+  Ted         30.9 s
+  Tf64d      509.0 s
+  Tp         159.2 s
+  S1        1455.8 s
+  S2        1455.6 s
+  S3        1454.5 s
+  S1d        139.9 s
+  S2d        143.0 s
+  Sp         288.6 s
+  O0         129.0 s
+  Od         741.0 s
+  O         4149.9 s

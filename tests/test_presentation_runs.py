@@ -260,6 +260,24 @@ def test_plot(tmp):
     check("figures written", rc == 0 and all((out / f).exists() for f in
           ("presentation.png", "presentation.pdf", "a_waterfall.png", "b_compaction.png", "c_compile.png",
            "d_modulation.png")))
+    r = lambda backend, commit="0" * 10: dict(backend=backend, commit=commit, job="x")  # noqa: E731
+    check("version colours: original commit grey, other scalar blue, CUDA on the 3070 cyan, on the A100 orange",
+          [PP.VERSION_COLOURS[PP.version_of(*a)][1] for a in
+           ((r("scalar", "8e17e694c7"), "RTX 3070"), (r("scalar"), "RTX 3070"), (r("cpu"), "x"),
+            (r("cuda"), "NVIDIA GeForce RTX 3070"), (r("cuda"), "NVIDIA A100-SXM4-40GB"))]
+          == ["#8A94A6", "#2A5DB0", "#C04F8F", "#1FA9C9", "#E8A33D"])
+    check("control: CUDA on an unknown GPU has no version colour -> refused",
+          raises(lambda: PP.version_of(r("cuda"), "NVIDIA RTX 3500"), PP.PresentationPlotError))
+    check("old labels mapped to the thesis terms (no plan step numbers)",
+          PP.WATERFALL_LABELS == {"arctanh threshold": "arctanh threshold + modulation loop",
+                                  "fast mutation (and Steps 8-20)": "later changes (incl. fast mutation)",
+                                  "per_child mutation": "parallel mutation", "today": "final code"}
+          and not any("Step" in v for v in PP.WATERFALL_LABELS.values()))
+    check("thesis waterfall and its caption written; the caption names machine, runs and generations",
+          all((out / f).exists() for f in ("waterfall_thesis.png", "waterfall_thesis.pdf",
+                                           "waterfall_thesis_caption.txt"))
+          and all(k in (out / "waterfall_thesis_caption.txt").read_text()
+                  for k in ("RTX 3070", "One run per commit", "5 generations", "generations 2-4")))
     check("(a) waterfall: medians and speed-up vs original",
           float(by[("wfA_7_HEAD", "a_waterfall")]["gen_median_s"]) == 5.0
           and float(by[("wfA_7_HEAD", "a_waterfall")]["speedup"]) == 20.0)

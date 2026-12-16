@@ -1,0 +1,110 @@
+[
+  {
+    "order": 1,
+    "config": "dtype_lookup [dtype=float32]",
+    "before": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "after": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "9",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "mem_used_peak_mib": "3429"
+  },
+  {
+    "order": 2,
+    "config": "dtype_lookup [dtype=float64]",
+    "before": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "after": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "mem_used_peak_mib": "3589"
+  },
+  {
+    "order": 3,
+    "config": "dtype_large [dtype=float32]",
+    "before": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "after": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "10",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "mem_used_peak_mib": "13121"
+  },
+  {
+    "order": 4,
+    "config": "dtype_large [dtype=float64]",
+    "before": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "after": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "mem_used_peak_mib": "16143"
+  }
+]

@@ -1,0 +1,53 @@
+version,dimension,x,x_plotted,us_per_agent_step_median,q1,q3,queued
+Optimized CPU code,neurons,11,11,54.2738,53.3286,54.4058,False
+Optimized CPU code,neurons,20,20,230.2266,224.8219,239.7073,False
+Optimized CPU code,neurons,30,30,596.5102,592.4927,678.2039,False
+Optimized CPU code,neurons,40,40,1612.3962,1604.9864,1840.984,False
+Optimized CPU code,neurons,50,50,3244.1191,3170.3197,3507.168,False
+Optimized CPU code,runs,25,2500,51.2539,46.0693,51.5137,False
+Optimized CPU code,runs,50,5000,54.3505,52.6512,54.9002,False
+Optimized CPU code,runs,100,10000,54.0355,53.0165,54.0657,False
+Optimized CPU code,runs,200,20000,53.719,52.0072,54.6227,False
+Optimized CPU code,runs,400,40000,53.8234,51.7267,54.2054,False
+Tensor code (CPU),neurons,11,11,14.7952,14.6652,15.0881,False
+Tensor code (CPU),neurons,20,20,78.2751,75.43,78.8957,False
+Tensor code (CPU),neurons,30,30,286.4414,283.8292,296.2826,False
+Tensor code (CPU),neurons,40,40,779.0756,762.9986,803.6865,False
+Tensor code (CPU),neurons,50,50,1639.6237,1633.156,1656.9563,False
+Tensor code (CPU),runs,25,2500,16.393,15.6173,16.4917,False
+Tensor code (CPU),runs,100,10000,14.6799,14.5484,14.7166,False
+Tensor code (CPU),runs,200,20000,14.5769,14.3894,14.7817,False
+Tensor code (CPU),runs,400,40000,15.8411,15.2226,15.9659,False
+"GPU, consumer (RTX 3070)",neurons,11,11,2.4072,2.3385,2.4251,False
+"GPU, consumer (RTX 3070)",neurons,20,20,5.6706,5.4536,5.8954,False
+"GPU, consumer (RTX 3070)",neurons,30,30,9.8108,9.7868,10.7098,False
+"GPU, consumer (RTX 3070)",neurons,40,40,22.0072,21.2562,23.4143,False
+"GPU, consumer (RTX 3070)",neurons,50,50,37.1661,36.7201,40.5189,True
+"GPU, consumer (RTX 3070)",runs,25,2500,7.0892,6.5857,7.3869,False
+"GPU, consumer (RTX 3070)",runs,50,5000,3.7837,3.7431,3.8035,False
+"GPU, consumer (RTX 3070)",runs,100,10000,2.4784,2.3855,2.5787,False
+"GPU, consumer (RTX 3070)",runs,200,20000,1.6024,1.5563,1.6191,False
+"GPU, consumer (RTX 3070)",runs,400,40000,1.2344,1.2137,1.2574,False
+"GPU, consumer (RTX 3070)",runs,800,80000,1.0288,1.0103,1.0307,False
+"GPU, consumer (RTX 3070)",runs,1600,160000,0.877,0.8473,0.8882,True
+"GPU, consumer (RTX 3070)",runs,3200,320000,0.7561,0.7495,0.7684,True
+"GPU, consumer (RTX 3070)",runs,6400,640000,0.7135,0.7101,0.7136,True
+"GPU, consumer (RTX 3070)",runs,12800,1280000,0.6907,0.6903,0.6944,True
+"GPU, consumer (RTX 3070)",runs,25600,2560000,0.6832,0.6817,0.716,True
+"GPU, HPC (A100)",neurons,11,11,5.0599,4.8723,5.1094,False
+"GPU, HPC (A100)",neurons,20,20,9.1313,8.5541,9.1341,False
+"GPU, HPC (A100)",neurons,30,30,8.715,8.2302,10.5754,False
+"GPU, HPC (A100)",neurons,40,40,17.4726,17.4278,18.2903,False
+"GPU, HPC (A100)",neurons,50,50,26.1822,25.8192,28.1984,False
+"GPU, HPC (A100)",runs,25,2500,16.7375,15.3922,17.1612,False
+"GPU, HPC (A100)",runs,50,5000,8.7467,8.585,8.7987,False
+"GPU, HPC (A100)",runs,100,10000,5.0205,4.8373,5.0808,False
+"GPU, HPC (A100)",runs,200,20000,2.6185,2.4934,2.6403,False
+"GPU, HPC (A100)",runs,400,40000,1.5287,1.47,1.5813,False
+"GPU, HPC (A100)",runs,800,80000,0.8548,0.8355,0.8916,False
+"GPU, HPC (A100)",runs,1600,160000,0.6773,0.6023,0.695,False
+"GPU, HPC (A100)",runs,3200,320000,0.468,0.4472,0.4897,False
+"GPU, HPC (A100)",runs,6400,640000,0.3938,0.3848,0.4088,True
+"GPU, HPC (A100)",runs,12800,1280000,0.3397,0.3392,0.3473,True
+"GPU, HPC (A100)",runs,25600,2560000,0.3098,0.3098,0.4219,True
+"GPU, HPC (A100)",runs,51200,5120000,0.294,0.2932,0.3103,True

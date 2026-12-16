@@ -1,0 +1,10 @@
+machine,code,hours,days,kind
+TinyGPU,"A100, shared (measured)",9.46,0.39,measured
+TinyGPU,"A100, per_child",8.08,0.34,estimate
+uni PC,"RTX 3070, per_child",16.47,0.69,estimate
+uni PC,tensor-CPU code (20 threads),783.94,32.66,estimate
+uni PC,today's scalar code (20 threads),1494.10,62.25,estimate
+uni PC,original code (20 threads),3936.72,164.03,estimate
+TinyFat,tensor-CPU code (128 threads),370.59,15.44,estimate
+TinyFat,today's scalar code (128 threads),491.40,20.48,estimate
+TinyFat,original code (128 threads),1294.77,53.95,estimate

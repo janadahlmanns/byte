@@ -1,0 +1,53 @@
+{
+  "time": "2026-11-16T14:52:42",
+  "code_version": "9b22d44800",
+  "in_container": false,
+  "hostname": "tg092",
+  "os": "Linux-6.12.115-0612115-generic-x86_64-with-glibc2.39",
+  "cpu_model": "AMD EPYC 7662 64-Core Processor",
+  "cpu_count": 128,
+  "cpus_allowed": {
+    "count": 32,
+    "list": "0-31"
+  },
+  "container": "apptainer: /home/woody/mfin/mfin106h/byte.sif",
+  "slurm": {
+    "SLURM_CLUSTER_NAME": "tinygpu",
+    "SLURM_JOB_ID": "1878317",
+    "SLURM_JOB_PARTITION": "a100",
+    "SLURM_JOB_NODELIST": "tg092",
+    "SLURM_CPUS_ON_NODE": "32",
+    "SLURM_JOB_CPUS_PER_NODE": "32",
+    "SLURM_MEM_PER_CPU": "3750",
+    "SLURM_JOB_GPUS": "0",
+    "SLURM_GPUS_ON_NODE": "1",
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "ram_gib": 503.7,
+  "memory_limit_gib": 107.8,
+  "python": "3.12.3",
+  "torch": "2.13.0+cu130",
+  "torch_cuda": "13.0",
+  "cuda_available": true,
+  "mps_available": false,
+  "gpus": [
+    {
+      "name": "NVIDIA A100-SXM4-40GB",
+      "memory_gib": 39.52,
+      "capability": "8.0"
+    }
+  ],
+  "nvidia_smi_gpus": "NVIDIA A100-SXM4-40GB, 620.70.06",
+  "gpu_processes_note": "nvidia-smi inside a container usually does not list processes of the host or other containers; gpu_util and gpu_mem_used in summary.csv are the whole GPU's",
+  "run": {
+    "selection": "preset large_mutation_rng (unchanged)",
+    "selected": [
+      "large_mutation_rng [mutation_rng=shared]",
+      "large_mutation_rng [mutation_rng=per_child]"
+    ],
+    "preset_configs": [
+      "large_mutation_rng [mutation_rng=shared]",
+      "large_mutation_rng [mutation_rng=per_child]"
+    ]
+  }
+}

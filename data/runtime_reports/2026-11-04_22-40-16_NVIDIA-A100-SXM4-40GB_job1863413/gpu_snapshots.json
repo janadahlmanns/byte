@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "config": "ea_from_random_large_tensor_cuda",
+    "before": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "0",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "after": {
+      "gpus": [
+        {
+          "index": "0",
+          "util_pct": "11",
+          "mem_used_mib": "0",
+          "mem_total_mib": "40960"
+        }
+      ],
+      "processes": []
+    },
+    "mem_used_peak_mib": "13121"
+  }
+]

@@ -117,6 +117,30 @@ docker run -it --rm --gpus all --ipc=host --user $(id -u):$(id -g) \
   left out, each with the reason printed. The finer sweep
   `neuron_scaling_fine` (n = 11-50 in steps of 3, ~1.5 h on an RTX 3070) gives a
   denser curve.
+- **Scaling with neurons, population and runs, on scalar CPU, tensor CPU and CUDA**
+  (plan Step 22): nine sweeps `scaling_<neurons|population|runs>_<scalar|cpu|cuda>`,
+  with P = 100, R = 100, n = 11 apart from the varied key, and 4 generations each.
+  - Presets: `scaling_cuda` (19 points), `scaling_cpu` (30 points, ~1 h+ of scalar)
+    and `scaling_all`.
+  - Run them all on one machine with nothing else running. Before each config the
+    selector samples the machine for 5 s: CPU busy, GPU load and memory, and GPU
+    processes. During the run it records CPU time and GPU processes that aren't its
+    own. A busy machine prints a WARNING, and the config gets a `disturbance` entry
+    in `summary.csv`.
+  - Figure:
+    ```bash
+    python -m analysis.plot_scaling data/runtime_reports/<folder> [...] --out analysis/out/scaling
+    ```
+    This writes `scaling_<dim>.png/.pdf` and `scaling_all.png/.pdf` (evaluation
+    time, µs per worm-tick and the EA part, log-log, with fitted exponents), plus
+    `points.csv` and `fits.csv`.
+  - Disturbed runs are left out, each with the reason printed. Reports from
+    different machines, or with configs that differ beyond the varied key and the
+    backend, stop the script with an error.
+  - Times are simulation without the compile warm-up (plan Step 25): random genomes
+    compile new graphs in later generations too. For tensor points from reports
+    written before Step 25, pass `--include-compile cpu` and/or `--include-compile
+    cuda`; those points are then plotted with the compile included, and marked.
 - **VRAM vs runtime, emulated:** `python -m tests.width_probe --vram-gib --csv vram.csv`
   runs each n at the width our rule would choose on smaller cards (2, 3, 4, 6, 8, ...
   GiB up to this card's memory), on the largest card available. Pass the CSV to the
@@ -149,6 +173,14 @@ Pick one of three ways:
      -v "$PWD/data:/app/data" -v "$PWD/my_configs:/my_configs" \
      byte-sim:$TAG python -m simulate.run_ea --config /my_configs/my_experiment.yaml
    ```
+   Every EA config needs `evolutionary_algorithm.mutation_rng` (plan Step 27); there
+   is no default:
+   - `shared` (all shipped configs): one random stream for all children, mutated
+     one after another. This reproduces results from before the key existed.
+   - `per_child`: one seed per child, so the children are mutated on all cores (on
+     the A100 node, ~45 s → ~3 s per generation at n = 50, P = 1000). The results
+     are independent of the core count and stay bit-identical back to back. They
+     differ from `shared` results.
 3. **A whole configs folder of your own** (e.g. a clone of this repo). Mounting it at
    `/app/configs` *replaces* the image's configs: only the files in your
    `configs/experiments/` are visible, and they are run by name.
@@ -198,3 +230,77 @@ docker run -it --rm --gpus all byte-sim:$TAG python -m tests.gpu_profile
 **Optional: keep compiled kernels between runs.** Each new container recompiles them,
 which cost about 19 s in generation 0 on a GTX 1660 Ti. To avoid that, add
 `-v "$PWD/.byte-cache:/cache"`.
+
+## Behavioural equivalence test (plan_evotorch.md Step 12)
+
+This test checks whether the tensor code behaves like the scalar code at production size, and whether
+the scalar code behaves like the original (8e17e694c7). It counts how many runs and decisions differ at
+four levels (same random numbers: model, precision, compile, original code) and judges the production
+path statistically against the scalar code compared with itself. The criteria are fixed in the plan.
+
+**Once per machine: two read-only worktrees next to the checkout.** They don't change your checkout or
+branch. Skipping LFS keeps the data files out; the test passes the genomes in directly.
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach ../byte_original 8e17e694c7
+GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach ../byte_current HEAD
+```
+`../byte_current` must be at the commit you run from. After a new commit:
+`git -C ../byte_current checkout --detach <new commit>`. Remove them with `git worktree remove <path>`.
+
+**Run** (CUDA machine; about 50 min for part a at n = 11 and about 2.5 h for part b at n = 50):
+```bash
+python -m tests.behaviour_equivalence --part a --orig-worktree ../byte_original \
+    --orig-commit 8e17e694c7 --current-worktree ../byte_current
+python -m tests.behaviour_equivalence --part b --orig-worktree ../byte_original \
+    --orig-commit 8e17e694c7 --current-worktree ../byte_current
+```
+- **Output:** `data/behaviour_equivalence/<time>_<GPU>_part<a|b>/`, containing `report.txt`,
+  `summary.json`, four figures (`.png` and `.pdf`), `arms/*.npz` (every result) and `system.json`.
+- **Exit code:** 0 PASS, 1 FAIL, 2 INCONCLUSIVE (the scalar code compared with itself misses the
+  ±2% margin).
+- **After a crash or Ctrl-C:** `--resume <dir>` keeps the finished arms. It reuses an arm only if its
+  population, config and code are unchanged.
+- **Re-run the analysis and figures only:** `--analyse <dir>`.
+- **Tests on any machine** (CPU, ~3 min; they create and remove their own worktrees):
+  `python -m tests.test_behaviour_equivalence`.
+
+## Running on the NHR@FAU cluster (TinyGPU)
+
+TinyGPU needs a Tier3 (FAU) HPC account. Log in through the jump host
+(`ssh tinyx` with a `ProxyJump csnhr.nhr.fau.de` entry). Keep the clone, the image
+and the results in `$WORK`, which has no backup, so copy finished reports elsewhere.
+
+- **Image:** build it once on the woody frontend, because TinyX can't build images.
+  It holds the Dockerfile's environment; the code is not copied in, jobs run the
+  clone.
+  ```bash
+  cd $WORK/byte && export APPTAINER_CACHEDIR=$(mktemp -d -p $WORK)
+  apptainer build $WORK/byte.sif hpc/byte.def && rm -rf "$APPTAINER_CACHEDIR"
+  ```
+- **One queue in one job:**
+  ```bash
+  sbatch.tinygpu hpc/tinygpu_job.sh scaling_cuda          # rtx3080 by default
+  sbatch.tinygpu --partition=a100 --gres=gpu:a100:1 hpc/tinygpu_job.sh scaling_cuda
+  ```
+- **One job per GPU (plan Step 24):** a job array over a preset, where task *i* runs
+  entry *i*. `%8` lets at most 8 run at once.
+  ```bash
+  N=$(apptainer exec $WORK/byte.sif python -m simulate.run_selected --preset scaling_cuda --count)
+  sbatch.tinygpu --array=0-$((N-1))%8 --output=%x-%A_%a.out \
+      --partition=a100 --gres=gpu:a100:1 hpc/tinygpu_job.sh scaling_cuda
+  ```
+  - Each task writes `data/runtime_reports/<time>_<GPU>_job<array id>_<task>/`, and
+    its HDF5 names end in `_j<job id>`. An existing result file is never
+    overwritten.
+  - To re-run failed tasks only: `--array=3,7`. The tasks print a warning naming
+    the entries the array leaves out.
+  - To plot one array: `python -m analysis.plot_scaling data/runtime_reports/*_job<array id>_* --out <folder>`.
+  - Tasks on one node share memory bandwidth and PCIe, not cores or GPUs. For
+    timing studies, keep one GPU type per array.
+- **Interactive:**
+  ```bash
+  salloc.tinygpu --partition=a100 --gres=gpu:a100:1 --time=01:00:00
+  ```
+  Interactive jobs can run up to 4 h; `exit` releases the allocation. Set
+  `TORCHINDUCTOR_CACHE_DIR=$WORK/byte-cache/inductor` there too, otherwise every job
+  compiles again.

@@ -49,9 +49,12 @@ def ok(c):
     return c.get("status") == "ok"
 
 
-def load(reports):
+def load(reports, newest_wins=False):
+    """Cases of all reports. A case (same name and writer) in two reports is an error,
+    unless newest_wins: then the later report's case is used (reports ordered by their
+    folder name, which starts with the timestamp) and each replacement is printed."""
     machines, cases = set(), {}
-    for r in reports:
+    for r in sorted(reports, key=lambda x: Path(x).name) if newest_wins else reports:
         r = Path(r)
         machines.add(PS.machine_of(json.loads((r / "system.json").read_text()))[0])
         for f in sorted((r / "cases").glob("*.json")):
@@ -59,7 +62,9 @@ def load(reports):
             c["impl"] = impl_of(c)
             c["report"] = r.name
             key = (c["impl"], c["name"])
-            if key in cases:
+            if key in cases and newest_wins:
+                print(f"[newest-wins] {c['name']} ({c['impl']}): {r.name} replaces {cases[key]['report']}")
+            elif key in cases:
                 raise SystemExit(f"ERROR: case {c['name']} ({c['impl']}) in more than one report: "
                                  f"{cases[key]['report']}, {r.name}")
             cases[key] = c
@@ -223,8 +228,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("reports", nargs="+")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--newest-wins", action="store_true",
+                    help="a case in several reports: use the latest report's (printed)")
     a = ap.parse_args(argv)
-    machine, cases = load(a.reports)
+    machine, cases = load(a.reports, a.newest_wins)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     sp = speedups(cases)

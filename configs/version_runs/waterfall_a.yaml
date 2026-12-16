@@ -10,7 +10,7 @@
 # P (the population size, for the plot's x axis); add (evaluator keys the commit's
 # code requires but its template lacks).
 
-description: "Item 4, waterfall A: the production lookup config (P 260, R 300, elite 10, n = 11), 5 generations, one run per commit"
+description: "Item 4, waterfall A: the lookup config (P 260, R 300, elite 10, n = 11), 5 generations, one run per commit"
 jobs:
   - name: wfA_0_8e17e69
     commit: 8e17e694c7
@@ -28,7 +28,7 @@ jobs:
     canonical: ea_from_lookup_tensor_cuda
     backend: scalar
     group: waterfall_a
-    label: arctanh threshold
+    label: arctanh threshold + modulation loop
     P: 260
     set:
       experiment.evolutionary_algorithm.num_generations: 5
@@ -70,7 +70,7 @@ jobs:
     canonical: ea_from_lookup_tensor_cuda
     backend: cuda
     group: waterfall_a
-    label: fast mutation (and Steps 8-20)
+    label: later changes (incl. fast mutation)
     P: 260
     set:
       experiment.evolutionary_algorithm.num_generations: 5
@@ -80,7 +80,7 @@ jobs:
     canonical: ea_from_lookup_tensor_cuda
     backend: cuda
     group: waterfall_a
-    label: per_child mutation
+    label: parallel mutation
     P: 260
     set:
       experiment.evolutionary_algorithm.num_generations: 5
@@ -91,7 +91,7 @@ jobs:
     canonical: ea_from_lookup_tensor_cuda
     backend: cuda
     group: waterfall_a
-    label: today
+    label: final code
     P: 260
     set:
       experiment.evolutionary_algorithm.num_generations: 5

@@ -1,0 +1,58 @@
+{
+  "time": "2026-12-06T17:33:38",
+  "code_version": "dbed43dcc9",
+  "in_container": false,
+  "hostname": "tg094",
+  "os": "Linux-6.12.117-0612117-generic-x86_64-with-glibc2.39",
+  "cpu_model": "AMD EPYC 7662 64-Core Processor",
+  "cpu_count": 128,
+  "cpus_allowed": {
+    "count": 32,
+    "list": "64-71,80-103",
+    "physical_cores": 32
+  },
+  "container": "apptainer: /home/woody/mfin/mfin106h/byte.sif",
+  "slurm": {
+    "SLURM_CLUSTER_NAME": "tinygpu",
+    "SLURM_JOB_ID": "1900844",
+    "SLURM_JOB_PARTITION": "a100",
+    "SLURM_JOB_NODELIST": "tg094",
+    "SLURM_CPUS_ON_NODE": "32",
+    "SLURM_JOB_CPUS_PER_NODE": "32",
+    "SLURM_MEM_PER_CPU": "3750",
+    "SLURM_JOB_GPUS": "2",
+    "SLURM_GPUS_ON_NODE": "1",
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "ram_gib": 503.7,
+  "memory_limit_gib": 107.8,
+  "python": "3.12.3",
+  "torch": "2.13.0+cu130",
+  "torch_cuda": "13.0",
+  "cuda_available": true,
+  "mps_available": false,
+  "gpus": [
+    {
+      "name": "NVIDIA A100-SXM4-40GB",
+      "memory_gib": 39.52,
+      "capability": "8.0"
+    }
+  ],
+  "nvidia_smi_gpus": "NVIDIA A100-SXM4-40GB, 620.70.06",
+  "gpu_processes_note": "nvidia-smi inside a container usually does not list processes of the host or other containers; gpu_util and gpu_mem_used in summary.csv are the whole GPU's",
+  "run": {
+    "selection": "preset dtype_a100 (unchanged)",
+    "selected": [
+      "dtype_lookup [dtype=float32]",
+      "dtype_lookup [dtype=float64]",
+      "dtype_large [dtype=float32]",
+      "dtype_large [dtype=float64]"
+    ],
+    "preset_configs": [
+      "dtype_lookup [dtype=float32]",
+      "dtype_lookup [dtype=float64]",
+      "dtype_large [dtype=float32]",
+      "dtype_large [dtype=float64]"
+    ]
+  }
+}
